@@ -316,3 +316,21 @@ export const malformedMovieDetail = (): Record<string, unknown> => ({
 export const provider404 = (): ProviderHttpError => new ProviderHttpError(404)
 
 export const provider500 = (): ProviderHttpError => new ProviderHttpError(500)
+
+export const invalidPersonIdCredits = (): {
+  cast: {
+    id: number
+    name: string
+    character?: string | null
+    profile_path?: string | null
+  }[]
+  crew: { id: number; name: string; job: string; profile_path?: string | null }[]
+} => ({
+  cast: [
+    { id: 0, name: 'Zero Identifier', character: null, profile_path: null },
+    { id: -1, name: 'Negative Identifier', character: null, profile_path: null },
+    { id: 1.5, name: 'Fractional Identifier', character: null, profile_path: null },
+    { id: 819, name: 'Valid Identifier', character: null, profile_path: null },
+  ],
+  crew: [{ id: 0, name: 'Zero Crew', job: 'Director', profile_path: null }],
+})

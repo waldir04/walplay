@@ -307,6 +307,21 @@
       "showMore": "Mostrar más",
       "showLess": "Mostrar menos"
     },
+    "disclosures": {
+      "close": "Cerrar",
+      "youtube": {
+        "title": "Divulgación de YouTube",
+        "description": "Qué se carga al activar un video y cómo YouTube procesa los datos.",
+        "trigger": "Divulgación de YouTube",
+        "triggerTooltip": "Cómo se carga el contenido de YouTube"
+      },
+      "justWatch": {
+        "title": "Aviso legal de JustWatch",
+        "description": "Cómo se proporciona la información de disponibilidad.",
+        "trigger": "Aviso legal de JustWatch",
+        "triggerTooltip": "Acerca de la información de disponibilidad"
+      }
+    },
     "seasons": {
       "selectLabel": "Seleccionar temporada",
       "option": "Temporada {{number}}",
@@ -314,7 +329,6 @@
       "optionWithCount_one": "Temporada {{number}} · {{count}} episodio",
       "optionWithCount_other": "Temporada {{number}} · {{count}} episodios",
       "specials": "Especiales",
-      "selected": "Seleccionada",
       "announcement": "Temporada {{number}} seleccionada",
       "specialsAnnouncement": "Especiales seleccionados"
     },
@@ -327,6 +341,8 @@
       "loading": "Los episodios se están cargando"
     },
     "credits": {
+      "viewProfile": "Ver perfil en TMDB",
+      "newTab": "Se abre en una pestaña nueva",
       "character": "como {{character}}",
       "profileFallback": "{{name}}"
     },
@@ -357,7 +373,6 @@
       "seasonControl": "Temporada {{number}}"
     },
     "availability": {
-      "regionLabel": "Disponibilidad en {{region}}",
       "regionSelectorLabel": "Región de disponibilidad",
       "regionSelectorPlaceholder": "Elige una región compatible",
       "regionAnnouncement": "Región de disponibilidad cambiada a {{region}}",
@@ -389,9 +404,16 @@
         "description": "La información de disponibilidad no está disponible temporalmente. Inténtalo de nuevo. El resto de la página del título sigue disponible."
       },
       "retry": "Reintentar",
-      "destination": "Ver detalles de disponibilidad",
-      "destinationExternal": "Abre {{host}} en una pestaña nueva",
+      "tmdbMark": {
+        "action": "Ver detalles de disponibilidad en TMDB",
+        "warning": "Sale de Walplay. TMDB se abre en una pestaña nueva.",
+        "fallback": "TMDB"
+      },
       "disclaimer": "La disponibilidad es informativa, depende de la región y puede cambiar. No garantiza que el título se pueda ver. Walplay no aloja ni transmite contenido.",
+      "providerBadge": {
+        "tooltip": "{{name}}",
+        "fallback": "{{name}}"
+      },
       "attribution": {
         "justWatch": "Datos de disponibilidad proporcionados por JustWatch",
         "sectionLabel": "Atribución de disponibilidad"
@@ -399,6 +421,12 @@
     },
     "trailers": {
       "entry": "Ver tráiler",
+      "actions": {
+        "play": "Reproducir {{title}}",
+        "playTooltip": "Reproducir este vídeo",
+        "youtube": "Ver en {{platform}}",
+        "youtubeTooltip": "Sale de Walplay. Se abre en una pestaña nueva."
+      },
       "disclosure": {
         "loads": "Al activar un video se carga contenido de {{platform}}.",
         "terms": "Términos del servicio de {{platform}}",
@@ -408,12 +436,7 @@
       },
       "list": {
         "label": "Videos disponibles",
-        "selectedState": "Seleccionado",
         "playingState": "Reproduciéndose en el reproductor",
-        "play": "Reproducir {{title}}",
-        "expand": "Mostrar más videos",
-        "collapse": "Mostrar menos videos",
-        "expandedAnnouncement": "Mostrando los {{count}} videos",
         "language": "Idioma: {{language}}",
         "published": "Publicado {{date}}",
         "official": "Oficial"
@@ -462,8 +485,6 @@
         "description": "Abre el video en {{platform}} para verlo."
       },
       "external": {
-        "action": "Ver en {{platform}}",
-        "leaves": "Sale de Walplay",
         "newTab": "Se abre en una pestaña nueva"
       },
       "announce": {

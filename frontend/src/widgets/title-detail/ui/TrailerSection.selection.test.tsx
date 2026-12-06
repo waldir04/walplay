@@ -64,7 +64,8 @@ describe('TrailerSection selection and ordering', () => {
     expect(document.querySelectorAll('iframe')).toHaveLength(1)
     expect(screen.getByTitle('Trailer 2 — YouTube player')).toBeInTheDocument()
     expect(screen.queryByTitle('Trailer 1 — YouTube player')).toBeNull()
-    expect(screen.getAllByText('Selected')).toHaveLength(1)
+    expect(screen.queryByText('Selected')).toBeNull()
+    expect(screen.getByRole('listitem', { current: true })).toHaveAttribute('aria-current', 'true')
   })
 
   it('ignores late activation results from older choices', async () => {
@@ -125,23 +126,13 @@ describe('TrailerSection selection and ordering', () => {
     expect(firstItem).toHaveTextContent('Trailer en español')
   })
 
-  it('expands the list in place without another request', async () => {
+  it('renders the complete inventory without expansion or a new request', async () => {
     stubMeasuredWidth(800)
-    const user = userEvent.setup()
     await renderWithVideos(manyVideos(8))
 
     const list = screen.getByRole('list', { name: 'Available videos' })
-    expect(within(list).getAllByRole('listitem')).toHaveLength(6)
-
-    await user.click(screen.getByRole('button', { name: 'Show more videos' }))
-
-    expect(
-      within(screen.getByRole('list', { name: 'Available videos' })).getAllByRole('listitem')
-    ).toHaveLength(8)
-    expect(screen.getByRole('button', { name: 'Show fewer videos' })).toHaveAttribute(
-      'aria-expanded',
-      'true'
-    )
+    expect(within(list).getAllByRole('listitem')).toHaveLength(8)
+    expect(screen.queryByRole('button', { name: /Show more videos|Show fewer videos/ })).toBeNull()
     expect(document.querySelector('iframe')).toBeNull()
   })
 

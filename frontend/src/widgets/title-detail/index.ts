@@ -50,7 +50,9 @@ export type {
   TrailerSectionState,
   TrailerSectionStatus,
 } from './ui/TrailerSection'
-export { TrailerCover, TrailerDisclosure, TrailerExternalLink } from './ui/TrailerCover'
+export { TrailerCover, TrailerExternalLink } from './ui/TrailerCover'
+export { DisclosureDialog } from './ui/DisclosureDialog'
+export type { DisclosureDialogProps } from './ui/DisclosureDialog'
 export type { TrailerCoverProps } from './ui/TrailerCover'
 export { TrailerPlayer } from './ui/TrailerPlayer'
 export type { TrailerPlayerProps, TrailerPlayerStatus } from './ui/TrailerPlayer'

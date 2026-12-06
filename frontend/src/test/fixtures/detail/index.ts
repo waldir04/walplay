@@ -103,11 +103,12 @@ export const creditsEnvelope = (): CreditsEnvelope => ({
         name: 'Edward Norton',
         character: 'The Narrator',
         profile: { url: 'https://image.example.test/w185/norton.jpg' },
+        personId: 819,
       },
       { name: 'Brad Pitt' },
     ],
     crew: [
-      { name: 'David Fincher', role: 'director' },
+      { name: 'David Fincher', role: 'director', personId: 7467 },
       { name: 'Jim Uhls', role: 'writer' },
     ],
   },

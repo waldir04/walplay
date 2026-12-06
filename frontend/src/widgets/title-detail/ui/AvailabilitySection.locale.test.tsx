@@ -1,6 +1,7 @@
 import { screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
+import { AvailabilityRegionSelector } from '@/features/select-availability-region'
 import { availabilityMeta, availableData } from '@/test/fixtures/availability'
 import { renderWithProviders } from '@/test/renderWithProviders'
 
@@ -11,6 +12,9 @@ describe('AvailabilitySection Spanish locale', () => {
     const { container } = await renderWithProviders(
       <AvailabilitySection
         region="CO"
+        regionSelector={
+          <AvailabilityRegionSelector value="CO" regions={['CO', 'US']} onChange={vi.fn()} />
+        }
         state={{
           status: 'ready',
           data: availableData(),
@@ -22,15 +26,16 @@ describe('AvailabilitySection Spanish locale', () => {
     )
 
     expect(screen.getByRole('heading', { level: 2, name: 'Dónde ver' })).toBeInTheDocument()
-    expect(screen.getByText('Disponibilidad en Colombia (CO)')).toBeInTheDocument()
+    expect(screen.getByLabelText('Región de disponibilidad')).toBeInTheDocument()
+    expect(screen.queryByText(/Disponibilidad en Colombia/)).toBeNull()
     expect(screen.getByText('Incluido con una suscripción')).toBeInTheDocument()
     expect(screen.getByText('Alquilar')).toBeInTheDocument()
     expect(screen.getByText(/Verificado por Walplay el/)).toBeInTheDocument()
-    expect(screen.getByText(/Walplay no aloja ni transmite contenido/)).toBeInTheDocument()
-    expect(screen.getByText('Ver detalles de disponibilidad')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Aviso legal de JustWatch' })).toBeInTheDocument()
+    expect(screen.queryByText(/Walplay no aloja ni transmite contenido/)).toBeNull()
 
     for (const provider of ['HBO Max', 'Movistar Play', 'Google Play Movies']) {
-      expect(screen.getByText(provider)).toBeVisible()
+      expect(screen.getByRole('img', { name: provider })).toBeVisible()
     }
 
     expect(container.textContent).not.toContain('detail.availability')

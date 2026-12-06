@@ -97,7 +97,7 @@ describe('TitleDetailPage availability region change', () => {
     const user = userEvent.setup()
     await renderPage()
     await ensureRegion(user, 'CO')
-    await screen.findByText('CO provider')
+    await screen.findByRole('img', { name: 'CO provider' })
 
     await user.selectOptions(screen.getByLabelText('Availability region'), 'US')
 
@@ -116,14 +116,16 @@ describe('TitleDetailPage availability region change', () => {
     )
     await renderPage()
     await ensureRegion(user, 'CO')
-    await screen.findByText('CO provider')
+    await screen.findByRole('img', { name: 'CO provider' })
 
     await user.selectOptions(screen.getByLabelText('Availability region'), 'US')
     await user.selectOptions(screen.getByLabelText('Availability region'), 'CO')
 
     pendingUS.resolve(envelopeFor('US'))
-    await waitFor(() => expect(screen.getByText('CO provider')).toBeInTheDocument())
-    expect(screen.queryByText('US provider')).toBeNull()
+    await waitFor(() =>
+      expect(screen.getByRole('img', { name: 'CO provider' })).toBeInTheDocument()
+    )
+    expect(screen.queryByRole('img', { name: 'US provider' })).toBeNull()
   })
 
   it('never lets a superseded title response replace the newest title', async () => {
@@ -161,7 +163,7 @@ describe('TitleDetailPage availability region change', () => {
       initialEntries: [`/browse/movies/title/${MOVIE_ID}`],
     })
     await ensureRegion(user, 'CO')
-    await screen.findByText('CO provider')
+    await screen.findByRole('img', { name: 'CO provider' })
 
     await user.click(screen.getByRole('button', { name: 'to B' }))
     await waitFor(() =>
@@ -170,7 +172,7 @@ describe('TitleDetailPage availability region change', () => {
     await screen.findByRole('heading', { level: 1, name: 'Arrival' })
     await user.click(screen.getByRole('button', { name: 'to A' }))
 
-    await screen.findByText('CO provider')
+    await screen.findByRole('img', { name: 'CO provider' })
     pendingB.resolve(envelopeFor('CO'))
     await waitFor(() =>
       expect(screen.getByRole('heading', { level: 1, name: 'Fight Club' })).toBeInTheDocument()
@@ -182,13 +184,14 @@ describe('TitleDetailPage availability region change', () => {
     const user = userEvent.setup()
     await renderPage()
     await ensureRegion(user, 'CO')
-    await screen.findByText('CO provider')
+    await screen.findByRole('img', { name: 'CO provider' })
 
-    const destination = screen.getByRole('link', { name: /View availability details/ })
+    const destination = screen.getByRole('link', { name: /View availability details on TMDB/ })
     expect(destination).toHaveAttribute('target', '_blank')
     expect(destination).toHaveAttribute('rel', 'noopener noreferrer')
     expect(screen.getByRole('heading', { level: 1, name: 'Fight Club' })).toBeInTheDocument()
-    expect(screen.getByText('Availability in Colombia (CO)')).toBeInTheDocument()
-    expect(screen.getByText('CO provider')).toBeInTheDocument()
+    expect(screen.getByLabelText('Availability region')).toBeInTheDocument()
+    expect(screen.queryByText(/Availability in Colombia/)).toBeNull()
+    expect(screen.getByRole('img', { name: 'CO provider' })).toBeInTheDocument()
   })
 })

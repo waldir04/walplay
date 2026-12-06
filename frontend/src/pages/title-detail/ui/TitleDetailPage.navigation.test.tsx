@@ -73,6 +73,15 @@ describe('detail page section navigation', () => {
       within(screen.getByRole('navigation')).getByRole('link', { name: 'Cast' })
     ).toHaveAttribute('aria-current', 'location')
     expect(container.querySelectorAll('[aria-current="location"]')).toHaveLength(1)
+
+    window.dispatchEvent(new Event('scroll'))
+    await waitFor(() => {
+      expect(
+        within(screen.getByRole('navigation')).getByRole('link', { name: 'Cast' })
+      ).toHaveAttribute('aria-current', 'location')
+      expect(container.querySelectorAll('[aria-current="location"]')).toHaveLength(1)
+    })
+    expect(window.location.hash).toBe('')
   })
 
   it('does not push or replace history when a section is activated', async () => {
@@ -85,6 +94,15 @@ describe('detail page section navigation', () => {
 
     expect(pushState).not.toHaveBeenCalled()
     expect(replaceState).not.toHaveBeenCalled()
+  })
+
+  it('keeps the return action as a visible text link with a decorative arrow', async () => {
+    await renderMovie()
+    await screen.findByRole('heading', { level: 1, name: 'Fight Club' })
+    const back = screen.getByRole('link', { name: 'Return to the catalog' })
+    expect(back).toBeVisible()
+    expect(back.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+    expect(back.className).toContain('text-text-muted')
   })
 
   it('keeps an active item while scrolling without announcing scroll changes', async () => {

@@ -62,7 +62,7 @@ describe('TitleDetailPage trailer integration', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Fight Club' })).toBeInTheDocument()
     expect(await screen.findByRole('heading', { level: 2, name: 'Videos' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Watch trailer' })).toHaveAttribute('href', '#videos')
+    expect(screen.getByRole('button', { name: 'Watch trailer' })).toHaveClass('rounded-full')
     expect(fetchTrailers).toHaveBeenCalledWith({ mediaType: 'movie', itemId: MOVIE_ID })
     expect(screen.getByText('Overview')).toBeInTheDocument()
   })
@@ -75,7 +75,7 @@ describe('TitleDetailPage trailer integration', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Dark' })).toBeInTheDocument()
     expect(await screen.findByRole('heading', { level: 2, name: 'Videos' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Watch trailer' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Watch trailer' })).toBeInTheDocument()
     expect(fetchTrailers).toHaveBeenCalledWith({ mediaType: 'tv', itemId: TV_ID })
   })
 
@@ -85,7 +85,7 @@ describe('TitleDetailPage trailer integration', () => {
       initialEntries: [`/browse/movies/title/${MOVIE_ID}`],
     })
 
-    const entry = await screen.findByRole('link', { name: 'Watch trailer' })
+    const entry = await screen.findByRole('button', { name: 'Watch trailer' })
     await user.click(entry)
 
     expect(document.activeElement).toBe(document.getElementById('videos'))
@@ -99,7 +99,7 @@ describe('TitleDetailPage trailer integration', () => {
 
     await screen.findByRole('heading', { level: 2, name: 'Videos' })
     expect(await screen.findByText('No trailer information available')).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Watch trailer' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Watch trailer' })).toBeNull()
   })
 
   it('renders neither section nor entry when the capability is disabled', async () => {
@@ -113,7 +113,7 @@ describe('TitleDetailPage trailer integration', () => {
     await screen.findByRole('heading', { level: 1, name: 'Fight Club' })
     await waitFor(() => expect(fetchTrailers).not.toHaveBeenCalled())
     expect(screen.queryByRole('heading', { level: 2, name: 'Videos' })).toBeNull()
-    expect(screen.queryByRole('link', { name: 'Watch trailer' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Watch trailer' })).toBeNull()
     expect(screen.queryByText(/coming soon/i)).toBeNull()
   })
 
@@ -125,7 +125,7 @@ describe('TitleDetailPage trailer integration', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Fight Club' })).toBeInTheDocument()
     expect(await screen.findByRole('alert')).toHaveTextContent('Trailer information is unavailable')
-    expect(screen.queryByRole('link', { name: 'Watch trailer' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Watch trailer' })).toBeNull()
     expect(screen.getByText('Overview')).toBeInTheDocument()
     expect(await screen.findByText('Edward Norton')).toBeInTheDocument()
   })

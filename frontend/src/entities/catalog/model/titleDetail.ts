@@ -9,6 +9,7 @@ import {
 
 import { catalogItemSchema, catalogPosterSchema } from './catalogItem'
 import type { CatalogItem, CatalogPoster } from './catalogItem'
+import { personIdSchema } from './personProfile'
 import { catalogResponseMetaSchema } from './catalogSection'
 import type { CatalogResponseMeta } from './catalogSection'
 
@@ -96,6 +97,7 @@ const castCreditSchema = z.object({
   name: z.string().trim().min(1),
   character: z.string().trim().min(1).optional(),
   profile: catalogPosterSchema.optional(),
+  personId: personIdSchema,
 })
 export type CastCredit = z.infer<typeof castCreditSchema>
 
@@ -103,6 +105,7 @@ const crewCreditSchema = z.object({
   name: z.string().trim().min(1),
   role: crewRoleSchema,
   profile: catalogPosterSchema.optional(),
+  personId: personIdSchema,
 })
 export type CrewCredit = z.infer<typeof crewCreditSchema>
 

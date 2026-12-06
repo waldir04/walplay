@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { DetailSectionId } from './detailSections'
 import { useSectionNavigation } from './useSectionNavigation'
 import { renderWithProviders } from '@/test/renderWithProviders'
+import { setMatchMediaMatches } from '@/test/matchMedia'
 
 type ResizeCallback = (entries: ResizeObserverEntry[]) => void
 
@@ -26,6 +27,7 @@ class TestResizeObserver {
 }
 
 let renderCount = 0
+let restoreGetComputedStyle: (() => void) | null = null
 
 const Harness = ({ ids }: { readonly ids: readonly DetailSectionId[] }) => {
   const navigation = useSectionNavigation({ ids })
@@ -38,6 +40,11 @@ const Harness = ({ ids }: { readonly ids: readonly DetailSectionId[] }) => {
       <button type="button" onClick={() => navigation.setActiveId(ids[1] ?? 'overview')}>
         activate second
       </button>
+      {ids.map((id) => (
+        <button key={`activate-${id}`} type="button" onClick={() => navigation.setActiveId(id)}>
+          activate {id}
+        </button>
+      ))}
       {ids.map((id) => (
         <div key={id} id={id} />
       ))}
@@ -77,6 +84,8 @@ afterEach(() => {
   TestResizeObserver.instances = []
   renderCount = 0
   vi.unstubAllGlobals()
+  restoreGetComputedStyle?.()
+  restoreGetComputedStyle = null
 })
 
 describe('useSectionNavigation', () => {
@@ -139,5 +148,142 @@ describe('useSectionNavigation', () => {
     unmount()
     expect(removeEventListener).toHaveBeenCalledWith('scroll', expect.any(Function))
     expect(removeEventListener).toHaveBeenCalledWith('resize', expect.any(Function))
+  })
+
+  it('keeps the activated target while an activation scroll passes intermediate sections', async () => {
+    vi.stubGlobal('ResizeObserver', TestResizeObserver)
+    await renderWithProviders(<Harness ids={ids} />)
+    stubDocumentHeight()
+    setRect(screen.getByTestId('nav'), 0, 100)
+    act(() => TestResizeObserver.instances[0]?.trigger())
+    setTop(document.getElementById('overview') as HTMLElement, -500)
+    setTop(document.getElementById('videos') as HTMLElement, 80)
+    setTop(document.getElementById('cast') as HTMLElement, 300)
+
+    act(() => screen.getByRole('button', { name: 'activate cast' }).click())
+    expect(screen.getByTestId('active').textContent).toBe('cast')
+
+    setTop(document.getElementById('videos') as HTMLElement, 80)
+    act(() => window.dispatchEvent(new Event('scroll')))
+    await new Promise((resolve) => setTimeout(resolve, 30))
+    expect(screen.getByTestId('active').textContent).toBe('cast')
+
+    act(() => window.dispatchEvent(new Event('scrollend')))
+    await waitFor(() => expect(screen.getByTestId('active').textContent).toBe('videos'))
+  })
+
+  it('settles on a bounded no-scroll window when scrollend is unavailable', async () => {
+    vi.stubGlobal('ResizeObserver', TestResizeObserver)
+    await renderWithProviders(<Harness ids={ids} />)
+    stubDocumentHeight()
+    setRect(screen.getByTestId('nav'), 0, 100)
+    act(() => TestResizeObserver.instances[0]?.trigger())
+    setTop(document.getElementById('overview') as HTMLElement, -500)
+    setTop(document.getElementById('videos') as HTMLElement, 80)
+    setTop(document.getElementById('cast') as HTMLElement, 300)
+
+    act(() => screen.getByRole('button', { name: 'activate cast' }).click())
+    act(() => window.dispatchEvent(new Event('scroll')))
+
+    await waitFor(() => expect(screen.getByTestId('active').textContent).toBe('videos'), {
+      timeout: 1000,
+    })
+  })
+
+  it.each(['wheel', 'touchstart', 'keydown'])(
+    'cancels the pending lock on manual %s input',
+    async (eventName) => {
+      vi.stubGlobal('ResizeObserver', TestResizeObserver)
+      await renderWithProviders(<Harness ids={ids} />)
+      stubDocumentHeight()
+      setRect(screen.getByTestId('nav'), 0, 100)
+      act(() => TestResizeObserver.instances[0]?.trigger())
+      setTop(document.getElementById('overview') as HTMLElement, -500)
+      setTop(document.getElementById('videos') as HTMLElement, 80)
+      setTop(document.getElementById('cast') as HTMLElement, 300)
+      act(() => screen.getByRole('button', { name: 'activate cast' }).click())
+
+      if (eventName === 'keydown') {
+        act(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'PageDown' })))
+      } else {
+        act(() => window.dispatchEvent(new Event(eventName)))
+      }
+      act(() => window.dispatchEvent(new Event('scroll')))
+
+      await waitFor(() => expect(screen.getByTestId('active').textContent).toBe('videos'))
+    }
+  )
+
+  it('recovers when the pending section disappears', async () => {
+    vi.stubGlobal('ResizeObserver', TestResizeObserver)
+    const { rerender } = await renderWithProviders(<Harness ids={ids} />)
+    stubDocumentHeight()
+    setRect(screen.getByTestId('nav'), 0, 100)
+    act(() => TestResizeObserver.instances[0]?.trigger())
+    setTop(document.getElementById('overview') as HTMLElement, -500)
+    setTop(document.getElementById('videos') as HTMLElement, 80)
+    setTop(document.getElementById('cast') as HTMLElement, 300)
+
+    act(() => screen.getByRole('button', { name: 'activate cast' }).click())
+    expect(screen.getByTestId('active').textContent).toBe('cast')
+
+    rerender(<Harness ids={['overview', 'videos']} />)
+
+    await waitFor(() => expect(screen.getByTestId('active').textContent).toBe('videos'))
+  })
+
+  it('recalculates the measured navigation offset after a navigation resize', async () => {
+    vi.stubGlobal('ResizeObserver', TestResizeObserver)
+    await renderWithProviders(<Harness ids={ids} />)
+    stubDocumentHeight()
+    setRect(screen.getByTestId('nav'), 0, 10)
+    act(() => TestResizeObserver.instances[0]?.trigger())
+    setTop(document.getElementById('overview') as HTMLElement, -10)
+    setTop(document.getElementById('videos') as HTMLElement, 60)
+    setTop(document.getElementById('cast') as HTMLElement, 300)
+
+    act(() => window.dispatchEvent(new Event('scroll')))
+    await waitFor(() => expect(screen.getByTestId('active').textContent).toBe('overview'))
+
+    setRect(screen.getByTestId('nav'), 0, 120)
+    act(() => TestResizeObserver.instances[0]?.trigger())
+
+    await waitFor(() => expect(screen.getByTestId('height').textContent).toBe('120'))
+    await waitFor(() => expect(screen.getByTestId('active').textContent).toBe('videos'))
+  })
+
+  it('counts the target scroll-margin so the activated section stays current after settling', async () => {
+    const getComputedStyleSpy = vi.spyOn(window, 'getComputedStyle').mockReturnValue({
+      scrollMarginTop: '25px',
+    } as CSSStyleDeclaration)
+    restoreGetComputedStyle = () => getComputedStyleSpy.mockRestore()
+    vi.stubGlobal('ResizeObserver', TestResizeObserver)
+    const { unmount } = await renderWithProviders(<Harness ids={ids} />)
+    stubDocumentHeight()
+    setRect(screen.getByTestId('nav'), 0, 100)
+    act(() => TestResizeObserver.instances[0]?.trigger())
+    setTop(document.getElementById('overview') as HTMLElement, -500)
+    setTop(document.getElementById('videos') as HTMLElement, 80)
+    setTop(document.getElementById('cast') as HTMLElement, 124)
+
+    act(() => window.dispatchEvent(new Event('scroll')))
+
+    await waitFor(() => expect(screen.getByTestId('active').textContent).toBe('cast'))
+    unmount()
+  })
+
+  it('activates immediately with reduced motion and confirms the observed target', async () => {
+    setMatchMediaMatches(true)
+    vi.stubGlobal('ResizeObserver', TestResizeObserver)
+    await renderWithProviders(<Harness ids={ids} />)
+    stubDocumentHeight()
+    setRect(screen.getByTestId('nav'), 0, 100)
+    act(() => TestResizeObserver.instances[0]?.trigger())
+    setTop(document.getElementById('overview') as HTMLElement, -500)
+    setTop(document.getElementById('videos') as HTMLElement, 80)
+    setTop(document.getElementById('cast') as HTMLElement, 300)
+
+    act(() => screen.getByRole('button', { name: 'activate cast' }).click())
+    expect(screen.getByTestId('active').textContent).toBe('cast')
   })
 })

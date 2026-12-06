@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import type { AvailableData } from '@/entities/catalog'
@@ -17,19 +17,21 @@ const renderWithProvidersData = async (data: AvailableData) => {
   return result
 }
 
-describe('AvailabilitySection provider logos', () => {
-  it('renders no image when the source supplies no logo', async () => {
-    const { container } = await renderWithProvidersData({
+describe('AvailabilitySection provider badges', () => {
+  it('renders an initials fallback in the circular badge when no logo is supplied', async () => {
+    await renderWithProvidersData({
       state: 'available',
       region: 'CO',
       groups: [{ category: 'free', providers: [{ name: 'Free service' }] }],
     })
 
-    expect(container.querySelectorAll('img')).toHaveLength(0)
-    expect(screen.getByText('Free service')).toBeVisible()
+    expect(document.querySelectorAll('img')).toHaveLength(0)
+    expect(screen.queryByText('Free service')).toBeNull()
+    expect(screen.getByRole('img', { name: 'Free service' })).toBeVisible()
+    expect(screen.getByText('FS')).toBeVisible()
   })
 
-  it('renders a decorative logo with reserved dimensions beside the visible name', async () => {
+  it('renders a centered logo inside the circular badge with no adjacent name text', async () => {
     const { container } = await renderWithProvidersData({
       state: 'available',
       region: 'CO',
@@ -46,19 +48,18 @@ describe('AvailabilitySection provider logos', () => {
       ],
     })
 
+    const badge = screen.getByRole('img', { name: 'HBO Max' })
+    expect(badge.className).toContain('h-12')
+    expect(badge.className).toContain('w-12')
+    expect(badge.className).toContain('rounded-full')
     const image = container.querySelector('img')
     expect(image).not.toBeNull()
-    expect(image).toHaveAttribute('alt', '')
-    expect(image).toHaveAttribute('aria-hidden', 'true')
-    expect(image).toHaveAttribute('width', '48')
-    expect(image).toHaveAttribute('height', '32')
-    expect(image).toHaveAttribute('loading', 'lazy')
-    expect(image?.className).not.toMatch(/animate|grayscale|sepia|hue-rotate/)
-    expect(screen.getByText('HBO Max')).toBeVisible()
+    expect(image?.className).toContain('object-contain')
+    expect(screen.queryByText('HBO Max')).toBeNull()
   })
 
-  it('falls back to the provider name without a broken-image placeholder on error', async () => {
-    const { container } = await renderWithProvidersData({
+  it('falls back to initials without a broken image on error', async () => {
+    await renderWithProvidersData({
       state: 'available',
       region: 'CO',
       groups: [
@@ -74,15 +75,44 @@ describe('AvailabilitySection provider logos', () => {
       ],
     })
 
-    const image = container.querySelector('img')
-    expect(image).not.toBeNull()
-    fireEvent.error(image as Element)
+    fireEvent.error(document.querySelector('img') as HTMLImageElement)
 
-    expect(container.querySelectorAll('img')).toHaveLength(0)
-    expect(screen.getByText('Movistar Play')).toBeVisible()
+    expect(document.querySelectorAll('img')).toHaveLength(0)
+    expect(screen.getByText('MP')).toBeVisible()
+    expect(screen.getByRole('img', { name: 'Movistar Play' })).toBeInTheDocument()
   })
 
-  it('keeps long and non-Latin provider names as supplied', async () => {
+  it('preserves category grouping and source order around the badges', async () => {
+    await renderWithProvidersData({
+      state: 'available',
+      region: 'CO',
+      groups: [
+        {
+          category: 'subscription',
+          providers: [{ name: 'HBO Max' }, { name: 'Movistar Play' }],
+        },
+        {
+          category: 'rent',
+          providers: [{ name: 'Google Play Movies' }],
+        },
+      ],
+    })
+
+    const headings = screen
+      .getAllByRole('heading', { level: 3 })
+      .map((heading) => heading.textContent)
+    expect(headings).toEqual(['Included with a subscription', 'Rent'])
+    const subscription = screen
+      .getByRole('heading', { name: 'Included with a subscription' })
+      .closest('section') as HTMLElement
+    expect(
+      within(subscription)
+        .getAllByRole('img')
+        .map((badge) => badge.getAttribute('aria-label'))
+    ).toEqual(['HBO Max', 'Movistar Play'])
+  })
+
+  it('keeps long and non-Latin provider names as the accessible badge names', async () => {
     await renderWithProvidersData({
       state: 'available',
       region: 'CO',
@@ -94,7 +124,7 @@ describe('AvailabilitySection provider logos', () => {
       ],
     })
 
-    expect(screen.getByText('Proveedor de películas en línea')).toBeVisible()
-    expect(screen.getByText('映画ストア')).toBeVisible()
+    expect(screen.getByRole('img', { name: 'Proveedor de películas en línea' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: '映画ストア' })).toBeInTheDocument()
   })
 })

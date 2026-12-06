@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next'
 
-import { SaveToListControls, toSavedSnapshot } from '@/features/toggle-saved-title'
+import { SaveToListIconControl, toSavedSnapshot } from '@/features/toggle-saved-title'
 import { DETAIL_CAPABILITIES } from '@/shared/config/detailCapabilities'
 import type { DetailCapabilities } from '@/shared/config/detailCapabilities'
 import { scrollToTarget } from '@/shared/lib/scrollToTarget'
+import { CircleIconControl, PlayIcon } from '@/shared/ui'
 
 import type { TitleDetail } from '@/entities/catalog'
 
@@ -36,31 +37,28 @@ export const DetailActions = ({
       <div className="flex flex-wrap items-start gap-3">
         {showPersonalLists ? (
           <>
-            <SaveToListControls
+            <SaveToListIconControl
               collection="watchlist"
               title={detail.title}
               snapshot={toSavedSnapshot(detail)}
-              showStorageNotice={false}
             />
-            <SaveToListControls
+            <SaveToListIconControl
               collection="favorites"
               title={detail.title}
               snapshot={toSavedSnapshot(detail)}
-              showStorageNotice={false}
             />
           </>
         ) : null}
         {showTrailerEntry && trailerEntry !== undefined ? (
-          <a
-            href={`#${trailerEntry.targetId}`}
-            onClick={(event) => {
-              event.preventDefault()
+          <CircleIconControl
+            as="button"
+            label={t('detail.trailers.entry')}
+            tooltip={t('detail.trailers.entry')}
+            icon={<PlayIcon />}
+            onClick={() => {
               scrollToTarget(document.getElementById(trailerEntry.targetId), { focus: true })
             }}
-            className="inline-flex min-h-11 w-fit items-center justify-center rounded-control border border-border-strong bg-surface px-4 py-2 font-semibold text-text transition-colors duration-150 ease-out hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none"
-          >
-            {t('detail.trailers.entry')}
-          </a>
+          />
         ) : null}
       </div>
       {showPersonalLists ? (

@@ -1,7 +1,6 @@
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { Link } from '@/shared/ui'
+import { ImageWithFallback, Link } from '@/shared/ui'
 
 import { buildCatalogItemAccessibleName, formatRatingValue } from '../model/catalogItem'
 import type { CatalogItem } from '../model/catalogItem'
@@ -23,7 +22,6 @@ export const CatalogCard = ({
   wrapTitle = false,
 }: CatalogCardProps) => {
   const { t, i18n } = useTranslation()
-  const [imageFailed, setImageFailed] = useState(false)
   const language = isInterfaceLanguage(i18n.language) ? i18n.language : 'en'
   const mediaTypeLabel = t(`catalog.mediaType.${item.mediaType}`)
 
@@ -37,8 +35,6 @@ export const CatalogCard = ({
     { includeRating: showRating }
   )
 
-  const showPoster = item.poster !== undefined && !imageFailed
-
   return (
     <article className="flex w-full flex-col">
       <Link
@@ -48,25 +44,21 @@ export const CatalogCard = ({
         className="group flex flex-col gap-2 no-underline"
       >
         <span className="relative block overflow-hidden rounded-control">
-          {showPoster && item.poster ? (
-            <img
-              src={item.poster.url}
-              srcSet={
-                item.poster.urlLarge
-                  ? `${item.poster.url} 342w, ${item.poster.urlLarge} 780w`
-                  : undefined
-              }
-              sizes="(min-width: 1024px) 20vw, (min-width: 768px) 33vw, 50vw"
-              alt=""
-              aria-hidden="true"
-              loading="lazy"
-              decoding="async"
-              onError={() => setImageFailed(true)}
-              className="aspect-[2/3] w-full rounded-control border border-border object-cover"
-            />
-          ) : (
-            <PosterFallback title={item.title} mediaTypeLabel={mediaTypeLabel} />
-          )}
+          <ImageWithFallback
+            src={item.poster?.url}
+            srcSet={
+              item.poster?.urlLarge
+                ? `${item.poster.url} 342w, ${item.poster.urlLarge} 780w`
+                : undefined
+            }
+            sizes="(min-width: 1024px) 20vw, (min-width: 768px) 33vw, 50vw"
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            decoding="async"
+            className="aspect-[2/3] w-full rounded-control border border-border object-cover"
+            fallback={<PosterFallback title={item.title} mediaTypeLabel={mediaTypeLabel} />}
+          />
         </span>
         <span className="flex flex-col gap-1">
           <span

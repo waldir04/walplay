@@ -89,7 +89,7 @@ describe('TitleDetailPage availability region', () => {
     )
     await renderPage()
 
-    expect(await screen.findByText('Availability in United States (US)')).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByLabelText('Availability region')).toHaveValue('US'))
     await waitFor(() =>
       expect(fetchAvailability).toHaveBeenCalledWith({
         mediaType: 'movie',
@@ -102,12 +102,12 @@ describe('TitleDetailPage availability region', () => {
   it('changes the query and replaces previous-region offers', async () => {
     const user = userEvent.setup()
     await renderPage()
-    await screen.findByText('US provider')
+    await screen.findByRole('img', { name: 'US provider' })
 
     await user.selectOptions(screen.getByLabelText('Availability region'), 'CO')
 
-    expect(await screen.findByText('CO provider')).toBeInTheDocument()
-    expect(screen.queryByText('US provider')).toBeNull()
+    expect(await screen.findByRole('img', { name: 'CO provider' })).toBeInTheDocument()
+    expect(screen.queryByRole('img', { name: 'US provider' })).toBeNull()
     await waitFor(() =>
       expect(fetchAvailability).toHaveBeenCalledWith({
         mediaType: 'movie',
@@ -119,16 +119,17 @@ describe('TitleDetailPage availability region', () => {
 
   it('keeps the region and data and does not refetch on a language change', async () => {
     await renderPage()
-    await screen.findByText('CO provider')
+    await screen.findByRole('img', { name: 'CO provider' })
     const callsBefore = vi.mocked(fetchAvailability).mock.calls.length
 
     await act(async () => {
       await i18n.changeLanguage('es')
     })
-    await waitFor(() =>
-      expect(screen.getByText('Disponibilidad en Colombia (CO)')).toBeInTheDocument()
-    )
-    expect(screen.getByText('CO provider')).toBeVisible()
+    await waitFor(() => {
+      expect(screen.getByLabelText('Región de disponibilidad')).toBeInTheDocument()
+      expect(screen.queryByText(/Disponibilidad en Colombia/)).toBeNull()
+    })
+    expect(screen.getByRole('img', { name: 'CO provider' })).toBeVisible()
     expect(vi.mocked(fetchAvailability).mock.calls.length).toBe(callsBefore)
 
     await act(async () => {

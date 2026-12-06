@@ -33,7 +33,7 @@ import type { DetailCapabilities } from '@/shared/config/detailCapabilities'
 import { getAppConfig } from '@/shared/config/env'
 import { PAGE_HEADING_ID } from '@/shared/lib/domIds'
 import { useDocumentTitleOverride } from '@/shared/lib/documentTitle'
-import { Link, LiveRegion } from '@/shared/ui'
+import { Link, LiveRegion, ArrowLeftIcon } from '@/shared/ui'
 import { AvailabilityAttribution, ProviderAttribution } from '@/widgets/provider-attribution'
 import { AvailabilitySection, TitleDetailView, TrailerSection } from '@/widgets/title-detail'
 import type {
@@ -213,7 +213,8 @@ export const TitleDetailPage = ({ capabilities }: TitleDetailPageProps = {}) => 
   }, [availabilityEnabled, detail, locale, region, t])
 
   const returnAction = (
-    <Link to={returnTarget.path} className="min-h-11 w-fit px-1 text-caption">
+    <Link to={returnTarget.path} className="min-h-11 w-fit px-1 text-caption text-text-muted">
+      <ArrowLeftIcon className="h-4 w-4" />
       {returnTarget.isSearch
         ? t('catalog.actions.returnToSearch')
         : t('catalog.actions.returnToCatalog')}

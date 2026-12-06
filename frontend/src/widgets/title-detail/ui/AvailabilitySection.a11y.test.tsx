@@ -42,15 +42,13 @@ describe('AvailabilitySection accessibility', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(3)
   })
 
-  it('exposes the region through the section description', async () => {
+  it('exposes the region through the selector label without plain region text', async () => {
     await renderSection()
 
     const section = screen.getByRole('region', { name: 'Where to watch' })
-    const describedBy = section.getAttribute('aria-describedby')
-    expect(describedBy).toBe('availability-region-context')
-    expect(document.getElementById(describedBy ?? '')).toHaveTextContent(
-      'Availability in Colombia (CO)'
-    )
+    expect(screen.getByLabelText('Availability region')).toBeInTheDocument()
+    expect(screen.queryByText(/Availability in Colombia/)).toBeNull()
+    expect(section).not.toHaveAttribute('aria-describedby', 'availability-region-context')
     expect(section).toHaveAttribute('aria-busy', 'false')
   })
 
@@ -59,7 +57,7 @@ describe('AvailabilitySection accessibility', () => {
 
     expect(screen.getByLabelText('Availability region')).toHaveClass('min-h-11')
     const destination = screen.getByRole('link')
-    expect(destination).toHaveClass('min-h-11')
+    expect(destination).toHaveClass('h-11')
     expect(destination.className).toContain('focus-visible:outline')
     expect(destination.className).toContain('motion-reduce:transition-none')
     unmount()
@@ -74,7 +72,8 @@ describe('AvailabilitySection accessibility', () => {
 
   it('conveys state through text rather than color alone', async () => {
     const { unmount } = await renderSection()
-    expect(screen.getByText('Availability in Colombia (CO)')).toBeInTheDocument()
+    expect(screen.getByLabelText('Availability region')).toBeInTheDocument()
+    expect(screen.queryByText(/Availability in Colombia/)).toBeNull()
     expect(screen.getByText(/Checked by Walplay on/)).toBeInTheDocument()
     unmount()
 

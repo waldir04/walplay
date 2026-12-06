@@ -129,6 +129,13 @@ describe('TitleDetailPage responsive contracts', () => {
       await screen.findByRole('heading', { level: 1, name: 'Fight Club' })
       expect(container.querySelectorAll('h1')).toHaveLength(1)
       expect(container.querySelector('header div.flex-col')).not.toBeNull()
+      const nav = screen.getByRole('navigation', { name: 'Sections on this page' })
+      expect(nav.className).toContain('sticky')
+      expect(nav.querySelector('ul')?.className).toContain('overflow-x-auto')
+      const watchlist = screen.getByRole('button', { name: 'Add Fight Club to watchlist' })
+      expect(watchlist.className).toContain('h-11')
+      expect(watchlist.className).toContain('rounded-full')
+      expect(watchlist.closest('div')?.className).toContain('flex-wrap')
       expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
         document.documentElement.clientWidth
       )

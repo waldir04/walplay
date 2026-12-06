@@ -14,7 +14,6 @@ export const TRAILER_TYPE_ORDER = [
 export const promotionalTypeSchema = z.enum(TRAILER_TYPE_ORDER)
 export type PromotionalType = z.infer<typeof promotionalTypeSchema>
 
-export const TRAILER_MAX_VISIBLE = 6
 export const TRAILER_MAX_INVENTORY = 24
 
 export const TRAILER_TYPE_RANK: Readonly<Record<PromotionalType, number>> = Object.freeze({

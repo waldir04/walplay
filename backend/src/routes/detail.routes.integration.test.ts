@@ -68,6 +68,34 @@ describe('detail routes', () => {
     }
   })
 
+  it('returns optional personId inside existing cast and crew entries only', async () => {
+    detailProvider.fetchCredits.mockResolvedValueOnce(sampleCredits())
+    const response = await fetch(
+      `${server.baseUrl}/api/catalog/movie/titles/${movieId}/credits?language=en`
+    )
+    expect(response.status).toBe(200)
+    const body = (await response.json()) as {
+      data: { cast: Record<string, unknown>[]; crew: Record<string, unknown>[] }
+      meta: Record<string, unknown>
+    }
+
+    expect(body.data.cast[0]).toEqual({
+      name: 'Edward Norton',
+      character: 'The Narrator',
+      personId: 819,
+    })
+    expect(body.data.cast[1]).toEqual({ name: 'Informational credit' })
+    expect(body.data.cast[1]).not.toHaveProperty('personId')
+    expect(body.data.crew[0]).toEqual({
+      name: 'David Fincher',
+      role: 'director',
+      personId: 7467,
+    })
+    expect(new Set(Object.keys(body.meta))).toEqual(
+      new Set(['language', 'lastUpdatedAt', 'stale', 'source'])
+    )
+  })
+
   it('never leaks provider identifiers, field names, or credentials', async () => {
     const response = await fetch(
       `${server.baseUrl}/api/catalog/movie/titles/${movieId}/detail?language=en`

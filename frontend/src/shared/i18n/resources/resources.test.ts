@@ -108,7 +108,9 @@ describe('availability resources', () => {
       'freshness.caution',
       'noInformation.description',
       'error.description',
-      'destinationExternal',
+      'tmdbMark.action',
+      'tmdbMark.warning',
+      'tmdbMark.fallback',
       'disclaimer',
       'attribution.justWatch',
     ]) {

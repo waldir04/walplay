@@ -61,7 +61,7 @@ describe('TitleDetailPage availability announcements', () => {
   it('produces exactly one region-change announcement', async () => {
     const user = userEvent.setup()
     await renderPage()
-    await screen.findByText('HBO Max')
+    await screen.findByRole('img', { name: 'HBO Max' })
 
     await user.selectOptions(screen.getByLabelText('Availability region'), 'US')
 
@@ -73,7 +73,7 @@ describe('TitleDetailPage availability announcements', () => {
 
   it('does not announce a region change on initial load', async () => {
     await renderPage()
-    await screen.findByText('HBO Max')
+    await screen.findByRole('img', { name: 'HBO Max' })
 
     expect(screen.queryByText(/Availability region changed to/)).toBeNull()
   })

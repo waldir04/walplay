@@ -35,7 +35,9 @@ describe('TrailerSection language changes', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Videos' })).toBeInTheDocument()
     expect(document.querySelector('iframe')).toBe(frame)
     expect(document.querySelector('iframe')).toHaveAttribute('src', source)
-    expect(screen.getAllByText('Reproducir Official Trailer').length).toBeGreaterThan(0)
+    expect(
+      screen.getAllByRole('button', { name: /Reproducir Official Trailer/ }).length
+    ).toBeGreaterThan(0)
     expect(screen.getAllByText('Official Trailer').length).toBeGreaterThan(0)
     const list = screen.getByRole('list', { name: 'Videos disponibles' })
     expect(within(list).getAllByRole('listitem').length).toBeGreaterThan(0)

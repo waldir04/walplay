@@ -31,7 +31,9 @@ describe('SeasonSelector', () => {
     expect(buttons[2]).toHaveTextContent('Specials')
 
     expect(buttons[1]).toHaveAttribute('aria-pressed', 'true')
-    expect(buttons[1]).toHaveTextContent('Selected')
+    expect(buttons[1]).not.toHaveTextContent('Selected')
+    expect(buttons[1]?.className).toContain('border-primary')
+    expect(buttons[1]?.className).toContain('bg-primary/10')
     expect(buttons[0]).toHaveAttribute('aria-pressed', 'false')
     expect(screen.getByRole('button', { name: 'Season 2' })).toBe(buttons[1])
     expect(container.querySelector('ul')).toHaveAttribute('aria-label', 'Select season')

@@ -87,7 +87,7 @@ describe('TitleDetailPage availability failure isolation', () => {
 
     await user.click(screen.getByRole('button', { name: 'Try again' }))
 
-    expect(await screen.findByText('HBO Max')).toBeInTheDocument()
+    expect(await screen.findByRole('img', { name: 'HBO Max' })).toBeInTheDocument()
     expect(fetchDetail).toHaveBeenCalledTimes(1)
     expect(fetchCredits).toHaveBeenCalledTimes(1)
     expect(fetchAvailability).toHaveBeenCalledTimes(2)
@@ -112,7 +112,7 @@ describe('TitleDetailPage availability failure isolation', () => {
 
     expect(fetchAvailability).toHaveBeenCalledTimes(2)
     resolveRetry?.(availableEnvelope())
-    await screen.findByText('HBO Max')
+    await screen.findByRole('img', { name: 'HBO Max' })
   })
 
   it('keeps the same localized error after repeated failures', async () => {
@@ -139,7 +139,7 @@ describe('TitleDetailPage availability failure isolation', () => {
     await renderPage()
 
     await screen.findByRole('alert')
-    expect(screen.getByText('Availability in Colombia (CO)')).toBeInTheDocument()
+    expect(screen.queryByText('Availability in Colombia (CO)')).toBeNull()
     expect(screen.queryByLabelText('Availability region')).toBeNull()
     expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument()
 
@@ -147,6 +147,6 @@ describe('TitleDetailPage availability failure isolation', () => {
     await user.click(screen.getByRole('button', { name: 'Try again' }))
 
     await waitFor(() => expect(screen.getByLabelText('Availability region')).toBeInTheDocument())
-    expect(await screen.findByText('HBO Max')).toBeInTheDocument()
+    expect(await screen.findByRole('img', { name: 'HBO Max' })).toBeInTheDocument()
   })
 })

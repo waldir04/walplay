@@ -85,7 +85,8 @@ describe('AvailabilitySection states', () => {
     )
 
     expect(screen.getByText('Region not supported')).toBeInTheDocument()
-    expect(screen.getByText(/Availability is informational, region-specific/)).toBeVisible()
+    expect(screen.getByRole('button', { name: 'JustWatch disclaimer' })).toBeInTheDocument()
+    expect(screen.queryByText(/Availability is informational, region-specific/)).toBeNull()
     expect(screen.queryByRole('link')).toBeNull()
     expect(screen.queryByText(/Checked by Walplay on/)).toBeNull()
     expect(screen.queryByText('Availability attribution')).toBeNull()
@@ -120,7 +121,7 @@ describe('AvailabilitySection states', () => {
       />
     )
 
-    expect(screen.getByText('HBO Max')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'HBO Max' })).toBeInTheDocument()
     expect(screen.queryByRole('alert')).toBeNull()
   })
 })
