@@ -1,17 +1,17 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { resolveInterfaceLanguage, useSectionPreviewQuery } from '@/entities/catalog'
+import { categoryPath, resolveInterfaceLanguage, useSectionPreviewQuery } from '@/entities/catalog'
 import type { InterfaceLanguage } from '@/entities/catalog'
 import { savedIdentity, useSavedLibrary } from '@/entities/saved-library'
 import type { SavedEntry } from '@/entities/saved-library'
-import { getAppConfig } from '@/shared/config/env'
 import { Button, Link, LiveRegion } from '@/shared/ui'
 import { ProviderAttribution } from '@/widgets/provider-attribution'
 
 import {
   RECOMMENDATION_DEFAULT_MEDIA_TYPE,
   RECOMMENDATION_FALLBACK_SECTION,
+  RECOMMENDATION_MEDIA_SCOPE_LABEL_KEYS,
   RECOMMENDATION_STATE_COPY_KEYS,
 } from '../model/constants'
 import type { RecommendationMediaScope, RecommendationSectionState } from '../model/constants'
@@ -57,7 +57,7 @@ const announcementCopyKey = (section: RecommendationSectionState): string => {
   return 'recommendations.announcements.error'
 }
 
-const RecommendationAreaContent = () => {
+export const RecommendationArea = () => {
   const { t, i18n } = useTranslation()
   const [mediaScope, setMediaScope] = useState<RecommendationMediaScope>(
     RECOMMENDATION_DEFAULT_MEDIA_TYPE
@@ -87,6 +87,10 @@ const RecommendationAreaContent = () => {
   const section = view.section
   const isBusy = section.kind === 'loading' || isRetrying
   const headingId = useId()
+  const mediaTypeLabel = t(RECOMMENDATION_MEDIA_SCOPE_LABEL_KEYS[mediaScope])
+  const accessibleName = t('recommendations.section.accessibleName', {
+    mediaType: mediaTypeLabel,
+  })
 
   const announcementKey = announcementKeyFor(section)
   const announcedKey = useRef<string | null>(null)
@@ -113,19 +117,28 @@ const RecommendationAreaContent = () => {
   return (
     <section aria-labelledby={headingId} aria-busy={isBusy} className="flex min-w-0 flex-col gap-4">
       <header className="flex min-w-0 flex-col gap-2">
-        <h2 id={headingId} className="text-title text-text">
-          {t('recommendations.area.heading')}
-        </h2>
-        <p className="max-w-prose text-text-muted">{t('recommendations.area.description')}</p>
-        <RecommendationExplanation />
+        <div className="flex min-w-0 flex-wrap items-center gap-3">
+          <h2 id={headingId} className="min-w-0 text-title text-text">
+            <span aria-hidden="true">{t('recommendations.section.popular.heading')}</span>
+            <span className="sr-only">{accessibleName}</span>
+          </h2>
+          {section.kind === 'ready' ? (
+            <Link to={categoryPath(mediaScope, 'popular')} className="min-h-11 px-1">
+              {t('recommendations.section.popular.seeAll')}
+            </Link>
+          ) : null}
+          <RecommendationExplanation />
+        </div>
+        <RecommendationMediaScopeControl value={mediaScope} onChange={handleMediaScopeChange} />
       </header>
-
-      <RecommendationMediaScopeControl value={mediaScope} onChange={handleMediaScopeChange} />
 
       {section.kind === 'loading' ? (
         <>
           <p className="sr-only">{t(RECOMMENDATION_STATE_COPY_KEYS.loading)}</p>
           <RecommendationSkeleton />
+          <Link to="/browse" className="min-h-11 self-start px-1">
+            {t('recommendations.actions.browse')}
+          </Link>
         </>
       ) : null}
 
@@ -154,7 +167,7 @@ const RecommendationAreaContent = () => {
       ) : null}
 
       {section.kind === 'ready' || section.kind === 'empty' ? (
-        <RecommendationSection state={section} mediaScope={mediaScope} language={language} />
+        <RecommendationSection state={section} language={language} />
       ) : null}
 
       {section.kind === 'ready' ? <ProviderAttribution /> : null}
@@ -163,6 +176,3 @@ const RecommendationAreaContent = () => {
     </section>
   )
 }
-
-export const RecommendationArea = () =>
-  getAppConfig().recommendationsEnabled ? <RecommendationAreaContent /> : null

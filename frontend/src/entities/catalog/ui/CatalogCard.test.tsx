@@ -38,6 +38,16 @@ describe('CatalogCard', () => {
     expect(image).toHaveAttribute('aria-hidden', 'true')
     expect(image?.getAttribute('srcset')).toContain('780w')
     expect(image?.className).toContain('aspect-[2/3]')
+    expect(image?.parentElement?.className).toContain('aspect-[2/3]')
+  })
+
+  it('keeps the metadata below the poster left aligned by default', async () => {
+    await renderWithProviders(<CatalogCard item={movieItem()} />)
+
+    const metadata = screen.getByText('Fight Club').parentElement
+    expect(metadata?.className).not.toContain('text-right')
+    expect(metadata?.className).toContain('w-full')
+    expect(screen.getByText('Movies').className).toContain('text-caption')
   })
 
   it('falls back to a neutral artwork panel when the poster is absent', async () => {
@@ -48,6 +58,21 @@ describe('CatalogCard', () => {
     expect(fallback).not.toBeNull()
     expect(fallback?.textContent).toContain('Fight Club')
     expect(fallback?.textContent).toContain('Movies')
+    expect(fallback?.className).toContain('aspect-[2/3]')
+  })
+
+  it('reserves the same 2/3 poster area whether artwork exists or not', async () => {
+    const withArtwork = await renderWithProviders(<CatalogCard item={movieItem()} />)
+    const image = withArtwork.container.querySelector('img')
+    expect(image?.parentElement?.className).toContain('aspect-[2/3]')
+    withArtwork.unmount()
+
+    const withoutArtwork = await renderWithProviders(
+      <CatalogCard item={movieItem({ poster: undefined })} />
+    )
+    const fallback = withoutArtwork.container.querySelector('[aria-hidden="true"]')
+    expect(fallback?.className).toContain('aspect-[2/3]')
+    expect(fallback?.className).toContain('w-full')
   })
 
   it('swaps to the fallback when the image fails without exposing an error', async () => {

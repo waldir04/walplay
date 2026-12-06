@@ -45,15 +45,21 @@ describe('RecommendationArea localization', () => {
     vi.mocked(fetchSectionPage).mockResolvedValue(
       pageEnvelope({ items: [movieItem()], section: 'popular' })
     )
+    const user = userEvent.setup()
     await renderWithProviders(<HomePage />)
 
-    expect(await screen.findByRole('heading', { level: 2, name: 'Discover' })).toBeInTheDocument()
-    expect(screen.getByText('Popular titles from the provider.')).toBeInTheDocument()
+    const region = await screen.findByRole('region', { name: 'Popular now, Movies' })
     expect(
-      screen.getByRole('heading', { level: 3, name: 'Popular now, Movies' })
+      within(region).getByRole('heading', { level: 2, name: 'Popular now, Movies' })
     ).toBeInTheDocument()
     expect(screen.getByText('Based on provider popularity, not personalized')).toBeInTheDocument()
-    expect(screen.getByText('How recommendations work')).toBeInTheDocument()
+    expect(within(region).getByRole('link', { name: 'See all' })).toHaveAttribute(
+      'href',
+      '/browse/movies/popular'
+    )
+    expect(
+      within(region).getByRole('button', { name: 'How recommendations work' })
+    ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Movies' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'TV shows' })).toBeInTheDocument()
     await waitFor(() =>
@@ -62,25 +68,42 @@ describe('RecommendationArea localization', () => {
       )
     )
     expectNoRawKeys()
+
+    await user.click(screen.getByRole('button', { name: 'How recommendations work' }))
+    const dialog = screen.getByRole('dialog', { name: 'How recommendations work' })
+    expect(dialog).toHaveAccessibleDescription(
+      'How these titles are chosen and what data Walplay uses.'
+    )
+    expect(dialog).toHaveTextContent(
+      'Walplay does not apply AI or machine learning to your activity and does not create a separate visitor profile.'
+    )
+    expect(dialog).toHaveTextContent(
+      'Walplay does not use the titles you saved to choose these suggestions.'
+    )
+    expect(screen.getByRole('button', { name: 'Close the explanation' })).toBeInTheDocument()
+    expectNoRawKeys()
   })
 
   it('renders all Walplay copy in Spanish while provider titles stay as supplied', async () => {
     vi.mocked(fetchSectionPage).mockResolvedValue(
       pageEnvelope({ items: [movieItem()], section: 'popular' })
     )
+    const user = userEvent.setup()
     await renderWithProviders(<HomePage />, { locale: 'es' })
 
-    expect(await screen.findByRole('heading', { level: 2, name: 'Descubre' })).toBeInTheDocument()
-    expect(screen.getByText('Títulos populares del proveedor.')).toBeInTheDocument()
+    const region = await screen.findByRole('region', { name: 'Popular ahora, Películas' })
     expect(
-      screen.getByRole('heading', { level: 3, name: 'Popular ahora, Películas' })
+      within(region).getByRole('heading', { level: 2, name: 'Popular ahora, Películas' })
     ).toBeInTheDocument()
     expect(
       screen.getByText('Según la popularidad del proveedor, no personalizado')
     ).toBeInTheDocument()
-    expect(screen.getByText('Cómo funcionan las recomendaciones')).toBeInTheDocument()
+    expect(within(region).getByRole('link', { name: 'Ver todos' })).toHaveAttribute(
+      'href',
+      '/browse/movies/popular'
+    )
     expect(
-      screen.getByText('Walplay no usa los títulos que guardaste para elegir estas sugerencias.')
+      screen.getByRole('button', { name: 'Cómo funcionan las recomendaciones' })
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Películas' })).toHaveAttribute(
       'aria-pressed',
@@ -94,6 +117,19 @@ describe('RecommendationArea localization', () => {
       )
     )
     expectNoRawKeys()
+
+    await user.click(screen.getByRole('button', { name: 'Cómo funcionan las recomendaciones' }))
+    const dialog = screen.getByRole('dialog', {
+      name: 'Cómo funcionan las recomendaciones',
+    })
+    expect(dialog).toHaveAccessibleDescription(
+      'Cómo se eligen estos títulos y qué datos usa Walplay.'
+    )
+    expect(
+      screen.getByText('Walplay no usa los títulos que guardaste para elegir estas sugerencias.')
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Cerrar la explicación' })).toBeInTheDocument()
+    expectNoRawKeys()
   })
 
   it('localizes empty and error actions in Spanish', async () => {
@@ -103,6 +139,7 @@ describe('RecommendationArea localization', () => {
     const panel = message.closest('[role="status"]') as HTMLElement
     expect(within(panel).getByRole('link', { name: 'Explorar el catálogo' })).toBeInTheDocument()
     expect(within(panel).getByRole('link', { name: 'Buscar títulos' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Ver todos' })).not.toBeInTheDocument()
     expectNoRawKeys()
     empty.unmount()
 
@@ -121,10 +158,10 @@ describe('RecommendationArea localization', () => {
     )
     const user = userEvent.setup()
     await renderWithProviders(<HomePage />)
-    await screen.findByRole('heading', { level: 3, name: 'Popular now, Movies' })
+    await screen.findByRole('heading', { level: 2, name: 'Popular now, Movies' })
 
     await user.click(screen.getByRole('button', { name: 'TV shows' }))
-    await screen.findByRole('heading', { level: 3, name: 'Popular now, TV shows' })
+    await screen.findByRole('heading', { level: 2, name: 'Popular now, TV shows' })
     const requestsBefore = vi.mocked(fetchSectionPage).mock.calls.length
 
     await act(async () => {
@@ -140,7 +177,11 @@ describe('RecommendationArea localization', () => {
       expect.objectContaining({ mediaType: 'tv', language: 'es' })
     )
     expect(
-      screen.getByRole('heading', { level: 3, name: 'Popular ahora, Series' })
+      screen.getByRole('heading', { level: 2, name: 'Popular ahora, Series' })
     ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Ver todos' })).toHaveAttribute(
+      'href',
+      '/browse/tv-shows/popular'
+    )
   })
 })

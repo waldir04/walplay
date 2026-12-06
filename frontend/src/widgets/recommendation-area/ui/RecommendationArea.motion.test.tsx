@@ -41,7 +41,7 @@ describe('RecommendationArea reduced motion', () => {
       pageEnvelope({ items: [movieItem()], section: 'popular' })
     )
     const { container } = await renderWithProviders(<HomePage />)
-    await screen.findByRole('heading', { level: 3, name: 'Popular now, Movies' })
+    await screen.findByRole('heading', { level: 2, name: 'Popular now, Movies' })
 
     expect(container.querySelector('.animate-pulse')).toBeNull()
     expect(container.innerHTML).not.toContain('animate-bounce')
@@ -49,6 +49,9 @@ describe('RecommendationArea reduced motion', () => {
     for (const button of screen.getAllByRole('button')) {
       expect(button.className).toContain('motion-reduce:transition-none')
     }
+    const trigger = screen.getByRole('button', { name: 'How recommendations work' })
+    expect(trigger.className).toContain('duration-150')
+    expect(trigger.className).toContain('motion-reduce:transition-none')
     expect(container.querySelector('video, audio, [autoplay]')).toBeNull()
     expect(
       screen.queryByRole('button', { name: /next|previous|pause|play/i })
@@ -60,8 +63,8 @@ describe('RecommendationArea reduced motion', () => {
       pageEnvelope({ items: [movieItem()], section: 'popular' })
     )
     await renderWithProviders(<HomePage />)
-    const region = await screen.findByRole('region', { name: 'Discover' })
-    await screen.findByRole('heading', { level: 3, name: 'Popular now, Movies' })
+    const region = await screen.findByRole('region', { name: 'Popular now, Movies' })
+    await screen.findByRole('heading', { level: 2, name: 'Popular now, Movies' })
     const before = within(region)
       .getAllByRole('listitem')
       .map((item) => item.textContent)

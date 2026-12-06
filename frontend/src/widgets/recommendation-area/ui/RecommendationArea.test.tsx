@@ -39,17 +39,19 @@ beforeEach(() => {
 })
 
 describe('RecommendationArea ready and empty baseline', () => {
-  it('renders one labelled area, one provider section, and attributed provider-order cards', async () => {
+  it('renders one region named by a single visible Popular now heading with provider-order cards', async () => {
     vi.mocked(fetchSectionPage).mockResolvedValue(
       pageEnvelope({ items: [movieItem(), secondMovieItem()], section: 'popular' })
     )
     await renderWithProviders(<HomePage />)
 
-    const region = await screen.findByRole('region', { name: 'Discover' })
+    const region = await screen.findByRole('region', { name: 'Popular now, Movies' })
     expect(within(region).getAllByRole('heading', { level: 2 })).toHaveLength(1)
-    expect(
-      within(region).getByRole('heading', { level: 3, name: 'Popular now, Movies' })
-    ).toBeInTheDocument()
+    expect(within(region).queryAllByRole('heading', { level: 3 })).toHaveLength(0)
+
+    const heading = within(region).getByRole('heading', { level: 2, name: 'Popular now, Movies' })
+    expect(heading).toHaveTextContent('Popular now')
+    expect(region).toHaveAttribute('aria-labelledby', heading.id)
 
     const list = within(region).getByRole('list', { name: 'Popular titles' })
     const items = within(list).getAllByRole('listitem')
@@ -74,6 +76,9 @@ describe('RecommendationArea ready and empty baseline', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'Welcome to Walplay' })
     ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('heading', { level: 2, name: 'Start browsing' })
+    ).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Browse the catalog' })).toHaveAttribute(
       'href',
       '/browse'
@@ -107,7 +112,7 @@ describe('RecommendationArea ready and empty baseline', () => {
     expect(within(list).getAllByRole('listitem')).toHaveLength(12)
   })
 
-  it('shows a truthful empty state with Browse and Search actions', async () => {
+  it('shows a truthful empty state with Browse and Search actions and no duplicate lower link', async () => {
     vi.mocked(fetchSectionPage).mockResolvedValue(pageEnvelope({ items: [], section: 'popular' }))
     await renderWithProviders(<HomePage />)
 
@@ -118,8 +123,8 @@ describe('RecommendationArea ready and empty baseline', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(screen.queryByRole('list', { name: 'Popular titles' })).not.toBeInTheDocument()
     const browseLinks = screen.getAllByRole('link', { name: 'Browse the catalog' })
-    expect(browseLinks).toHaveLength(2)
-    expect(browseLinks.every((link) => link.getAttribute('href') === '/browse')).toBe(true)
+    expect(browseLinks).toHaveLength(1)
+    expect(browseLinks[0]).toHaveAttribute('href', '/browse')
     expect(screen.getByRole('link', { name: 'Search titles' })).toHaveAttribute('href', '/search')
   })
 
@@ -155,9 +160,9 @@ describe('RecommendationArea ready and empty baseline', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Welcome to Walplay' })
     ).toBeInTheDocument()
-    expect(screen.getByRole('region', { name: 'Discover' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Popular now, Movies' })).toBeInTheDocument()
     expect(
-      screen.getByRole('heading', { level: 3, name: 'Popular now, Movies' })
+      screen.getByRole('heading', { level: 2, name: 'Popular now, Movies' })
     ).toBeInTheDocument()
   })
 })
