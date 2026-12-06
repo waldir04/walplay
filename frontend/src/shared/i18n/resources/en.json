@@ -605,10 +605,6 @@
     }
   },
   "recommendations": {
-    "area": {
-      "heading": "Discover",
-      "description": "Popular titles from the provider."
-    },
     "explanation": {
       "summary": "How recommendations work",
       "basis": "This section shows the provider's popular titles. It is not personalized.",
@@ -616,12 +612,16 @@
       "noAi": "Walplay does not apply AI or machine learning to your activity and does not create a separate visitor profile.",
       "scope": "You are browsing as a guest. Personalized recommendations are not available in guest mode.",
       "retention": "Your saved lists stay in this browser and may be lost if you clear browsing data.",
-      "controls": "You can switch between movies and TV shows and try again if something fails. Guest mode has no personalization controls."
+      "controls": "You can switch between movies and TV shows and try again if something fails. Guest mode has no personalization controls.",
+      "triggerLabel": "How recommendations work",
+      "dialogDescription": "How these titles are chosen and what data Walplay uses.",
+      "close": "Close the explanation"
     },
     "section": {
       "popular": {
         "heading": "Popular now",
-        "basis": "Based on provider popularity, not personalized"
+        "basis": "Based on provider popularity, not personalized",
+        "seeAll": "See all"
       },
       "mediaScope": {
         "label": "Show popular titles for",

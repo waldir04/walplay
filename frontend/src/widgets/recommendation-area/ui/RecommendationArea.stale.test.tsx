@@ -50,6 +50,14 @@ describe('RecommendationArea stale data', () => {
       await screen.findByText('These suggestions were loaded earlier and may not be current.')
     ).toBeInTheDocument()
     expect(screen.getByText(`Loaded on ${expectedDate('en-US')}`)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'See all' })).toHaveAttribute(
+      'href',
+      '/browse/movies/popular'
+    )
+    expect(screen.getByRole('link', { name: 'Browse the catalog' })).toHaveAttribute(
+      'href',
+      '/browse'
+    )
   })
 
   it('localizes the stale label and date in Spanish', async () => {
@@ -70,7 +78,7 @@ describe('RecommendationArea stale data', () => {
     )
     await renderWithProviders(<HomePage />)
 
-    await screen.findByRole('heading', { level: 3, name: 'Popular now, Movies' })
+    await screen.findByRole('heading', { level: 2, name: 'Popular now, Movies' })
     expect(
       screen.queryByText('These suggestions were loaded earlier and may not be current.')
     ).not.toBeInTheDocument()

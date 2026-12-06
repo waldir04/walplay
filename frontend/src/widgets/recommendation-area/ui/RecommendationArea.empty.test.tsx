@@ -60,7 +60,9 @@ describe('RecommendationArea empty states', () => {
     expect(
       within(panel as HTMLElement).getByRole('link', { name: 'Search titles' })
     ).toHaveAttribute('href', '/search')
-    expect(screen.getByRole('region', { name: 'Discover' }).textContent).not.toMatch(
+    expect(screen.getAllByRole('link', { name: 'Browse the catalog' })).toHaveLength(1)
+    expect(screen.queryByRole('link', { name: 'See all' })).not.toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Popular now, Movies' }).textContent).not.toMatch(
       /account|sign in|sync/i
     )
   })

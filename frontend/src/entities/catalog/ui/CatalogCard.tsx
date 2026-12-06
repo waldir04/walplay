@@ -43,7 +43,7 @@ export const CatalogCard = ({
         aria-label={accessibleName}
         className="group flex flex-col gap-2 no-underline"
       >
-        <span className="relative block overflow-hidden rounded-control">
+        <span className="relative block aspect-[2/3] w-full overflow-hidden rounded-control">
           <ImageWithFallback
             src={item.poster?.url}
             srcSet={
@@ -56,11 +56,11 @@ export const CatalogCard = ({
             aria-hidden="true"
             loading="lazy"
             decoding="async"
-            className="aspect-[2/3] w-full rounded-control border border-border object-cover"
+            className="aspect-[2/3] h-full w-full rounded-control border border-border object-cover"
             fallback={<PosterFallback title={item.title} mediaTypeLabel={mediaTypeLabel} />}
           />
         </span>
-        <span className="flex flex-col gap-1">
+        <span className="flex w-full flex-col gap-1">
           <span
             className={
               wrapTitle

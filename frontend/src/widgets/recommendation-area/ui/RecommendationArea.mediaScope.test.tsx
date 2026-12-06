@@ -52,6 +52,9 @@ describe('RecommendationArea media scope', () => {
       'aria-pressed',
       'false'
     )
+    const scopeGroup = screen.getByRole('group', { name: 'Show popular titles for' })
+    expect(scopeGroup.closest('header')).not.toBeNull()
+
     expect(fetchSectionPage).toHaveBeenCalledTimes(1)
     expect(fetchSectionPage).toHaveBeenLastCalledWith({
       mediaType: 'movie',
@@ -63,7 +66,7 @@ describe('RecommendationArea media scope', () => {
     await user.click(screen.getByRole('button', { name: 'TV shows' }))
 
     expect(
-      await screen.findByRole('heading', { level: 3, name: 'Popular now, TV shows' })
+      await screen.findByRole('heading', { level: 2, name: 'Popular now, TV shows' })
     ).toBeInTheDocument()
     expect(screen.queryByText('Fight Club')).not.toBeInTheDocument()
     expect(fetchSectionPage).toHaveBeenLastCalledWith({
@@ -80,10 +83,10 @@ describe('RecommendationArea media scope', () => {
   it('refetches the active scope when the language changes without switching media', async () => {
     const user = userEvent.setup()
     await renderWithProviders(<HomePage />)
-    await screen.findByRole('heading', { level: 3, name: 'Popular now, Movies' })
+    await screen.findByRole('heading', { level: 2, name: 'Popular now, Movies' })
 
     await user.click(screen.getByRole('button', { name: 'TV shows' }))
-    await screen.findByRole('heading', { level: 3, name: 'Popular now, TV shows' })
+    await screen.findByRole('heading', { level: 2, name: 'Popular now, TV shows' })
     const beforeLanguageChange = vi.mocked(fetchSectionPage).mock.calls.length
 
     await act(async () => {
@@ -108,10 +111,10 @@ describe('RecommendationArea media scope', () => {
   it('keeps the scope as component state and resets to Movies on remount', async () => {
     const user = userEvent.setup()
     const first = await renderWithProviders(<HomePage />)
-    await screen.findByRole('heading', { level: 3, name: 'Popular now, Movies' })
+    await screen.findByRole('heading', { level: 2, name: 'Popular now, Movies' })
 
     await user.click(screen.getByRole('button', { name: 'TV shows' }))
-    await screen.findByRole('heading', { level: 3, name: 'Popular now, TV shows' })
+    await screen.findByRole('heading', { level: 2, name: 'Popular now, TV shows' })
     first.unmount()
 
     await renderWithProviders(<HomePage />)

@@ -42,7 +42,7 @@ describe('RecommendationArea responsive contract', () => {
       pageEnvelope({ items: [movieItem(), itemWithLongSpanishTitle()], section: 'popular' })
     )
     const { container } = await renderWithProviders(<HomePage />)
-    const region = await screen.findByRole('region', { name: 'Discover' })
+    const region = await screen.findByRole('region', { name: 'Popular now, Movies' })
     const list = within(region).getByRole('list', { name: 'Popular titles' })
 
     expect(region.className).toContain('min-w-0')
@@ -78,7 +78,7 @@ describe('RecommendationArea responsive contract', () => {
     )
     const { container } = await renderWithProviders(<HomePage />)
 
-    await screen.findByRole('heading', { level: 3, name: 'Popular now, Movies' })
+    await screen.findByRole('heading', { level: 2, name: 'Popular now, Movies' })
     expect(screen.queryByRole('img', { name: /No Artwork/ })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: /No Artwork, Movies/ })).toBeInTheDocument()
     expect(container.innerHTML).toContain('aspect-[2/3]')
@@ -89,14 +89,19 @@ describe('RecommendationArea responsive contract', () => {
       pageEnvelope({ items: [movieItem()], section: 'popular' })
     )
     await renderWithProviders(<HomePage />)
-    const region = await screen.findByRole('region', { name: 'Discover' })
+    const region = await screen.findByRole('region', { name: 'Popular now, Movies' })
 
-    const summary = within(region).getByText('How recommendations work')
-    expect(summary.className).toContain('min-h-11')
-    for (const button of within(region).getAllByRole('button')) {
+    const trigger = within(region).getByRole('button', { name: 'How recommendations work' })
+    expect(trigger.className).toContain('h-11')
+    expect(trigger.className).toContain('w-11')
+    for (const name of ['Movies', 'TV shows']) {
+      const button = within(region).getByRole('button', { name })
       expect(button.className).toContain('min-h-11')
       expect(button.className).toContain('min-w-11')
     }
+    const header = region.querySelector('header')
+    expect(header?.className).toContain('min-w-0')
+    expect(header?.querySelector('.flex-wrap')?.className).toContain('flex-wrap')
     expect(
       within(region).getByText('Based on provider popularity, not personalized').className
     ).toContain('text-caption')

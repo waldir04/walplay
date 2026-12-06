@@ -56,8 +56,10 @@ describe('RecommendationArea error state', () => {
         screen.getByRole('heading', { level: 1, name: 'Welcome to Walplay' })
       ).toBeInTheDocument()
       const browseLinks = screen.getAllByRole('link', { name: 'Browse the catalog' })
-      expect(browseLinks.every((link) => link.getAttribute('href') === '/browse')).toBe(true)
-      expect(screen.getByText('How recommendations work')).toBeInTheDocument()
+      expect(browseLinks).toHaveLength(1)
+      expect(browseLinks[0]).toHaveAttribute('href', '/browse')
+      expect(screen.getByRole('button', { name: 'How recommendations work' })).toBeInTheDocument()
+      expect(screen.queryByRole('link', { name: 'See all' })).not.toBeInTheDocument()
       expect(screen.getByRole('button', { name: 'TV shows' })).toBeInTheDocument()
       expect(fetchSectionPage).toHaveBeenCalledTimes(1)
     }
@@ -80,7 +82,7 @@ describe('RecommendationArea error state', () => {
 
     await user.click(screen.getByRole('button', { name: 'Try again' }))
     expect(
-      await screen.findByRole('heading', { level: 3, name: 'Popular now, Movies' })
+      await screen.findByRole('heading', { level: 2, name: 'Popular now, Movies' })
     ).toBeInTheDocument()
     expect(fetchSectionPage).toHaveBeenCalledTimes(3)
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()

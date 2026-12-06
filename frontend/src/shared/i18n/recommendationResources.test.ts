@@ -90,4 +90,44 @@ describe('recommendation localization resources', () => {
     expect(en.recommendations.states.stale.lastUpdated).toBe('Loaded on {{date}}')
     expect(es.recommendations.states.stale.lastUpdated).toBe('Datos cargados el {{date}}')
   })
+
+  it('defines the new control, link, and dialog labels in both locales', () => {
+    expect(en.recommendations.section.popular.seeAll).toBe('See all')
+    expect(es.recommendations.section.popular.seeAll).toBe('Ver todos')
+
+    expect(en.recommendations.explanation.triggerLabel).toBe('How recommendations work')
+    expect(es.recommendations.explanation.triggerLabel).toBe('Cómo funcionan las recomendaciones')
+
+    expect(en.recommendations.explanation.dialogDescription).toBe(
+      'How these titles are chosen and what data Walplay uses.'
+    )
+    expect(es.recommendations.explanation.dialogDescription).toBe(
+      'Cómo se eligen estos títulos y qué datos usa Walplay.'
+    )
+
+    expect(en.recommendations.explanation.close).toBe('Close the explanation')
+    expect(es.recommendations.explanation.close).toBe('Cerrar la explicación')
+  })
+
+  it('removes the obsolete Discover area copy', () => {
+    expect(enKeys).not.toContain('area.heading')
+    expect(enKeys).not.toContain('area.description')
+    expect(esKeys).not.toContain('area.heading')
+    expect(esKeys).not.toContain('area.description')
+  })
+
+  it('retains every explanation body paragraph required for truthfulness', () => {
+    for (const locale of [enNode, esNode]) {
+      for (const key of [
+        'explanation.basis',
+        'explanation.savedTitles',
+        'explanation.noAi',
+        'explanation.scope',
+        'explanation.retention',
+        'explanation.controls',
+      ]) {
+        expect(readRecommendation(locale, key)?.trim().length ?? 0).toBeGreaterThan(0)
+      }
+    }
+  })
 })

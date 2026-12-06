@@ -50,7 +50,7 @@ describe('RecommendationArea announcements', () => {
 
     expect(politeMessages()).toEqual([''])
     await waitFor(() => expect(politeMessages()).toEqual(['Popular suggestions updated.']))
-    await screen.findByRole('heading', { level: 3, name: 'Popular now, Movies' })
+    await screen.findByRole('heading', { level: 2, name: 'Popular now, Movies' })
     expect(politeMessages()).toEqual(['Popular suggestions updated.'])
   })
 

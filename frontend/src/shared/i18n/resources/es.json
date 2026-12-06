@@ -605,10 +605,6 @@
     }
   },
   "recommendations": {
-    "area": {
-      "heading": "Descubre",
-      "description": "Títulos populares del proveedor."
-    },
     "explanation": {
       "summary": "Cómo funcionan las recomendaciones",
       "basis": "Esta sección muestra los títulos populares del proveedor. No es personalizada.",
@@ -616,12 +612,16 @@
       "noAi": "Walplay no aplica inteligencia artificial ni aprendizaje automático a tu actividad y no crea un perfil separado de visitante.",
       "scope": "Estás en modo invitado. Las recomendaciones personalizadas no están disponibles en este modo.",
       "retention": "Tus listas guardadas permanecen en este navegador y pueden perderse si borras los datos de navegación.",
-      "controls": "Puedes cambiar entre películas y series y volver a intentar si algo falla. El modo invitado no tiene controles de personalización."
+      "controls": "Puedes cambiar entre películas y series y volver a intentar si algo falla. El modo invitado no tiene controles de personalización.",
+      "triggerLabel": "Cómo funcionan las recomendaciones",
+      "dialogDescription": "Cómo se eligen estos títulos y qué datos usa Walplay.",
+      "close": "Cerrar la explicación"
     },
     "section": {
       "popular": {
         "heading": "Popular ahora",
-        "basis": "Según la popularidad del proveedor, no personalizado"
+        "basis": "Según la popularidad del proveedor, no personalizado",
+        "seeAll": "Ver todos"
       },
       "mediaScope": {
         "label": "Mostrar títulos populares de",

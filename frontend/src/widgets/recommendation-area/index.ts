@@ -1,5 +1,4 @@
 export { RecommendationArea } from './ui/RecommendationArea'
-export { RecommendationExplanation } from './ui/RecommendationExplanation'
 export { RecommendationMediaScope } from './ui/RecommendationMediaScope'
 export { RecommendationSection } from './ui/RecommendationSection'
 export { RecommendationSkeleton } from './ui/RecommendationSkeleton'

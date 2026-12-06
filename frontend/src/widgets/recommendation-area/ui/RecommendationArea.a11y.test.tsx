@@ -42,7 +42,7 @@ describe('RecommendationArea accessibility', () => {
       pageEnvelope({ items: [movieItem(), secondMovieItem()], section: 'popular' })
     )
     const ready = await renderWithProviders(<HomePage />)
-    await screen.findByRole('heading', { level: 3, name: 'Popular now, Movies' })
+    await screen.findByRole('heading', { level: 2, name: 'Popular now, Movies' })
     expect(await runAxe(ready.container)).toHaveNoViolations()
     ready.unmount()
 
@@ -64,62 +64,62 @@ describe('RecommendationArea accessibility', () => {
     expect(await runAxe(failed.container)).toHaveNoViolations()
   })
 
-  it('exposes a named region, named section, and a labelled semantic list', async () => {
+  it('exposes one named region with a named heading and a labelled semantic list', async () => {
     vi.mocked(fetchSectionPage).mockResolvedValue(
       pageEnvelope({ items: [movieItem(), secondMovieItem()], section: 'popular' })
     )
     await renderWithProviders(<HomePage />)
 
-    const region = await screen.findByRole('region', { name: 'Discover' })
-    const sectionHeading = within(region).getByRole('heading', {
-      level: 3,
+    const region = await screen.findByRole('region', { name: 'Popular now, Movies' })
+    const heading = within(region).getByRole('heading', {
+      level: 2,
       name: 'Popular now, Movies',
     })
-    const section = sectionHeading.closest('section')
-    expect(section).not.toBeNull()
-    expect(section).toHaveAttribute('aria-labelledby', sectionHeading.id)
+    expect(region).toHaveAttribute('aria-labelledby', heading.id)
+    expect(within(region).queryAllByRole('heading', { level: 3 })).toHaveLength(0)
     expect(within(region).getByRole('list', { name: 'Popular titles' })).toBeInTheDocument()
     expect(within(region).getAllByRole('listitem')).toHaveLength(2)
   })
 
-  it('keeps the explanation, scope, cards, and actions keyboard reachable in logical order', async () => {
+  it('keeps the explanation, scope, cards, and catalog entries keyboard reachable in logical order', async () => {
     vi.mocked(fetchSectionPage).mockResolvedValue(
       pageEnvelope({ items: [movieItem(), secondMovieItem()], section: 'popular' })
     )
     const user = userEvent.setup()
     await renderWithProviders(<HomePage />)
-    const region = await screen.findByRole('region', { name: 'Discover' })
-    await screen.findByRole('heading', { level: 3, name: 'Popular now, Movies' })
+    const region = await screen.findByRole('region', { name: 'Popular now, Movies' })
+    await screen.findByRole('heading', { level: 2, name: 'Popular now, Movies' })
 
     expect(document.body).toHaveFocus()
 
     const sequence: HTMLElement[] = []
-    for (let index = 0; index < 6; index += 1) {
+    for (let index = 0; index < 8; index += 1) {
       await user.tab()
       sequence.push(document.activeElement as HTMLElement)
     }
 
-    const summary = within(region).getByText('How recommendations work')
+    const trigger = within(region).getByRole('button', { name: 'How recommendations work' })
     const movies = within(region).getByRole('button', { name: 'Movies' })
     const tv = within(region).getByRole('button', { name: 'TV shows' })
     const firstCard = within(region).getByRole('link', { name: /Fight Club, Movies, 1999/ })
     const secondCard = within(region).getByRole('link', { name: /Arrival, Movies, 2016/ })
 
     const indexOf = (element: HTMLElement): number => sequence.indexOf(element)
-    expect(indexOf(summary)).toBeGreaterThan(-1)
-    expect(indexOf(summary)).toBeLessThan(indexOf(movies))
+    expect(indexOf(trigger)).toBeGreaterThan(-1)
+    expect(indexOf(trigger)).toBeLessThan(indexOf(movies))
     expect(indexOf(movies)).toBeLessThan(indexOf(tv))
     expect(indexOf(tv)).toBeLessThan(indexOf(firstCard))
     expect(indexOf(firstCard)).toBeLessThan(indexOf(secondCard))
 
-    for (const element of [summary, movies, tv, firstCard, secondCard]) {
+    for (const element of [trigger, movies, tv, firstCard, secondCard]) {
       expect(element.className).toContain('focus-visible:outline')
     }
-    for (const control of [summary, movies, tv]) {
+    expect(trigger.className).toContain('h-11')
+    expect(trigger.className).toContain('w-11')
+    for (const control of [movies, tv]) {
       expect(control.className).toContain('min-h-11')
+      expect(control.className).toContain('min-w-11')
     }
-    expect(movies.className).toContain('min-w-11')
-    expect(tv.className).toContain('min-w-11')
   })
 
   it('keeps focus on an activated media scope control', async () => {

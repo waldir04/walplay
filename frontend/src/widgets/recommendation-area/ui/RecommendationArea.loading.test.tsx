@@ -38,7 +38,7 @@ describe('RecommendationArea loading state', () => {
   it('reserves the section layout with a decorative skeleton and an announced busy region', async () => {
     const { container } = await renderWithProviders(<HomePage />)
 
-    const region = await screen.findByRole('region', { name: 'Discover' })
+    const region = await screen.findByRole('region', { name: 'Popular now, Movies' })
     expect(region).toHaveAttribute('aria-busy', 'true')
 
     const loadingLabel = within(region).getByText('Recommendations are loading')
@@ -54,9 +54,21 @@ describe('RecommendationArea loading state', () => {
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 
-    expect(screen.getByText('How recommendations work')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'How recommendations work' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Movies' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('button', { name: 'TV shows' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /load|next|more/i })).not.toBeInTheDocument()
+  })
+
+  it('shows only the lower catalog link while loading', async () => {
+    await renderWithProviders(<HomePage />)
+
+    const region = await screen.findByRole('region', { name: 'Popular now, Movies' })
+    expect(screen.queryByRole('link', { name: 'See all' })).not.toBeInTheDocument()
+    expect(within(region).getByRole('link', { name: 'Browse the catalog' })).toHaveAttribute(
+      'href',
+      '/browse'
+    )
+    expect(within(region).queryAllByRole('heading', { level: 3 })).toHaveLength(0)
   })
 })

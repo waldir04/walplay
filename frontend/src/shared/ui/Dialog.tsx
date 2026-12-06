@@ -14,6 +14,7 @@ export interface DialogProps {
   readonly closeLabel: string
   readonly children: ReactNode
   readonly className?: string
+  readonly visuallyHideDescription?: boolean
 }
 
 const FOCUSABLE_SELECTOR =
@@ -29,6 +30,7 @@ export const Dialog = ({
   closeLabel,
   children,
   className,
+  visuallyHideDescription = false,
 }: DialogProps) => {
   const baseId = useId()
   const titleId = `${baseId}-title`
@@ -144,7 +146,10 @@ export const Dialog = ({
             <span aria-hidden="true">×</span>
           </button>
         </div>
-        <p id={descriptionId} className="text-body text-text-muted">
+        <p
+          id={descriptionId}
+          className={cn('text-body text-text-muted', visuallyHideDescription && 'sr-only')}
+        >
           {description}
         </p>
         <div className="text-body text-text">{children}</div>

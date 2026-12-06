@@ -44,8 +44,10 @@ describe('HomePage recommendation composition', () => {
   it('renders no recommendation surface and issues no request while the flag is off', async () => {
     await renderWithProviders(<HomePage />)
 
-    expect(screen.queryByRole('region', { name: 'Discover' })).not.toBeInTheDocument()
-    expect(screen.queryByText('How recommendations work')).not.toBeInTheDocument()
+    expect(screen.queryByRole('region')).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'How recommendations work' })
+    ).not.toBeInTheDocument()
     expect(screen.queryByRole('img', { name: 'TMDB' })).not.toBeInTheDocument()
     expect(fetchSectionPage).not.toHaveBeenCalled()
 
@@ -59,29 +61,25 @@ describe('HomePage recommendation composition', () => {
     )
   })
 
-  it('appends the area after the existing Home content with the flag on', async () => {
+  it('renders the recommendation region immediately after a compact header with the flag on', async () => {
     vi.mocked(getAppConfig).mockReturnValue(configWith(true))
     const { container } = await renderWithProviders(<HomePage />)
 
-    const region = await screen.findByRole('region', { name: 'Discover' })
+    const region = await screen.findByRole('region', { name: 'Popular now, Movies' })
+    const h1 = screen.getByRole('heading', { level: 1, name: 'Welcome to Walplay' })
+    expect(h1).toBeInTheDocument()
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Welcome to Walplay' })
+      screen.getByText('A calm place to discover films and series worth your time.')
     ).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 2, name: 'Start browsing' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Browse the catalog' })).toHaveAttribute(
-      'href',
-      '/browse'
-    )
-    expect(container.querySelectorAll('h1')).toHaveLength(1)
 
-    const browseSection = screen
-      .getByRole('heading', { level: 2, name: 'Start browsing' })
-      .closest('section')
-    if (browseSection === null) {
-      throw new Error('expected the existing Start browsing section')
-    }
+    expect(h1.compareDocumentPosition(region) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0)
+
     expect(
-      browseSection.compareDocumentPosition(region) & Node.DOCUMENT_POSITION_FOLLOWING
-    ).not.toBe(0)
+      screen.queryByRole('heading', { level: 2, name: 'Start browsing' })
+    ).not.toBeInTheDocument()
+    expect(screen.queryByText('Discover')).not.toBeInTheDocument()
+    expect(container.querySelectorAll('h1')).toHaveLength(1)
+    expect(container.querySelectorAll('h2')).toHaveLength(1)
+    expect(container.querySelectorAll('h3')).toHaveLength(0)
   })
 })
