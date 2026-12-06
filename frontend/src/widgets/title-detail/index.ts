@@ -1,4 +1,16 @@
 export { TitleDetailView } from './ui/TitleDetailView'
+export { SectionNav } from './ui/SectionNav'
+export type { SectionNavProps } from './ui/SectionNav'
+export { OverviewSection } from './ui/OverviewSection'
+export type { OverviewSectionProps } from './ui/OverviewSection'
+export { buildDetailSections, DETAIL_SECTION_DEFINITIONS } from './model/detailSections'
+export type {
+  DetailSectionDescriptor,
+  DetailSectionId,
+  DetailSectionPresence,
+} from './model/detailSections'
+export { useSectionNavigation } from './model/useSectionNavigation'
+export type { SectionNavigation } from './model/useSectionNavigation'
 export type {
   TitleDetailViewProps,
   TitleDetailSeasonProps,
@@ -7,7 +19,7 @@ export type {
 export { ProviderMetadata } from './ui/ProviderMetadata'
 export type { ProviderMetadataProps } from './ui/ProviderMetadata'
 export { DetailActions } from './ui/DetailActions'
-export type { DetailActionsProps } from './ui/DetailActions'
+export type { DetailActionsProps, DetailTrailerEntry } from './ui/DetailActions'
 export { CreditsSection } from './ui/CreditsSection'
 export type {
   CreditsSectionProps,
@@ -32,7 +44,7 @@ export type {
   AvailabilitySectionState,
   AvailabilitySectionStatus,
 } from './ui/AvailabilitySection'
-export { TRAILER_SECTION_HEADING_ID, TrailerSection } from './ui/TrailerSection'
+export { TRAILER_SECTION_HEADING_ID, TRAILER_SECTION_ID, TrailerSection } from './ui/TrailerSection'
 export type {
   TrailerSectionProps,
   TrailerSectionState,

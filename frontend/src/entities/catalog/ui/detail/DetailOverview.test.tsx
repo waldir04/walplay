@@ -7,9 +7,10 @@ import { movieDetail } from '@/test/fixtures/detail'
 import { renderWithProviders } from '@/test/renderWithProviders'
 
 describe('DetailOverview', () => {
-  it('renders the overview with a section heading and the optional tagline', async () => {
+  it('renders the synopsis block without an Overview heading or target', async () => {
     await renderWithProviders(<DetailOverview detail={movieDetail()} />)
-    expect(screen.getByRole('heading', { level: 2, name: 'Overview' })).toBeVisible()
+    expect(screen.queryByRole('heading', { name: 'Overview' })).toBeNull()
+    expect(document.getElementById('overview')).toBeNull()
     expect(screen.getByText(/ticking-time-bomb insomniac/)).toBeVisible()
     expect(screen.getByText('Mischief. Mayhem. Soap.')).toBeVisible()
   })
@@ -21,14 +22,15 @@ describe('DetailOverview', () => {
     expect(container).toBeEmptyDOMElement()
   })
 
-  it('expands a long overview without removing the full text', async () => {
+  it('expands a long overview with the shared disclosure', async () => {
     const longOverview = 'Long provider overview. '.repeat(60)
     const { getByRole, container } = await renderWithProviders(
       <DetailOverview detail={movieDetail({ overview: longOverview })} />
     )
     const paragraph = container.querySelector('p.whitespace-pre-line')
-    expect(paragraph?.textContent).toBe(longOverview)
+    expect(paragraph?.textContent).not.toBe(longOverview)
     await userEvent.click(getByRole('button', { name: 'Show more' }))
+    expect(container.querySelector('p.whitespace-pre-line')?.textContent).toBe(longOverview)
     expect(getByRole('button', { name: 'Show less' })).toBeVisible()
   })
 })

@@ -61,11 +61,8 @@ describe('TitleDetailPage trailer integration', () => {
     })
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Fight Club' })).toBeInTheDocument()
-    expect(await screen.findByRole('heading', { level: 2, name: 'Trailer' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Watch trailer' })).toHaveAttribute(
-      'href',
-      '#trailer-heading'
-    )
+    expect(await screen.findByRole('heading', { level: 2, name: 'Videos' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Watch trailer' })).toHaveAttribute('href', '#videos')
     expect(fetchTrailers).toHaveBeenCalledWith({ mediaType: 'movie', itemId: MOVIE_ID })
     expect(screen.getByText('Overview')).toBeInTheDocument()
   })
@@ -77,12 +74,12 @@ describe('TitleDetailPage trailer integration', () => {
     })
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Dark' })).toBeInTheDocument()
-    expect(await screen.findByRole('heading', { level: 2, name: 'Trailer' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 2, name: 'Videos' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Watch trailer' })).toBeInTheDocument()
     expect(fetchTrailers).toHaveBeenCalledWith({ mediaType: 'tv', itemId: TV_ID })
   })
 
-  it('moves focus to the section heading from the entry anchor', async () => {
+  it('moves focus to the section target from the entry anchor', async () => {
     const user = userEvent.setup()
     await renderWithProviders(<TitleDetailPage capabilities={capabilities} />, {
       initialEntries: [`/browse/movies/title/${MOVIE_ID}`],
@@ -91,8 +88,7 @@ describe('TitleDetailPage trailer integration', () => {
     const entry = await screen.findByRole('link', { name: 'Watch trailer' })
     await user.click(entry)
 
-    const heading = screen.getByRole('heading', { level: 2, name: 'Trailer' })
-    expect(document.activeElement).toBe(heading)
+    expect(document.activeElement).toBe(document.getElementById('videos'))
   })
 
   it('keeps the labeled section but hides the entry when no eligible video exists', async () => {
@@ -101,8 +97,8 @@ describe('TitleDetailPage trailer integration', () => {
       initialEntries: [`/browse/movies/title/${MOVIE_ID}`],
     })
 
-    await screen.findByRole('heading', { level: 2, name: 'Trailer' })
-    expect(screen.getByText('No trailer information available')).toBeInTheDocument()
+    await screen.findByRole('heading', { level: 2, name: 'Videos' })
+    expect(await screen.findByText('No trailer information available')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Watch trailer' })).toBeNull()
   })
 
@@ -116,7 +112,7 @@ describe('TitleDetailPage trailer integration', () => {
 
     await screen.findByRole('heading', { level: 1, name: 'Fight Club' })
     await waitFor(() => expect(fetchTrailers).not.toHaveBeenCalled())
-    expect(screen.queryByRole('heading', { level: 2, name: 'Trailer' })).toBeNull()
+    expect(screen.queryByRole('heading', { level: 2, name: 'Videos' })).toBeNull()
     expect(screen.queryByRole('link', { name: 'Watch trailer' })).toBeNull()
     expect(screen.queryByText(/coming soon/i)).toBeNull()
   })
@@ -143,8 +139,10 @@ describe('TitleDetailPage trailer integration', () => {
       { initialEntries: [`/browse/movies/title/${MOVIE_ID}`] }
     )
 
-    const actions = await screen.findByRole('heading', { level: 2, name: 'Actions' })
-    const trailer = await screen.findByRole('heading', { level: 2, name: 'Trailer' })
-    expect(actions.compareDocumentPosition(trailer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    const overview = await screen.findByRole('heading', { level: 1, name: 'Fight Club' })
+    const trailer = await screen.findByRole('heading', { level: 2, name: 'Videos' })
+    expect(
+      overview.compareDocumentPosition(trailer) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
   })
 })

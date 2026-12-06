@@ -9,6 +9,10 @@ export interface DetailOverviewProps {
   readonly detail: TitleDetail
 }
 
+/**
+ * Synopsis-only block. The Overview section owns the target and accessible name;
+ * this block never renders its own section wrapper, heading, or navigation target.
+ */
 export const DetailOverview = ({ detail }: DetailOverviewProps) => {
   const { t } = useTranslation()
 
@@ -19,10 +23,7 @@ export const DetailOverview = ({ detail }: DetailOverviewProps) => {
     detail.tagline !== undefined && detail.tagline.trim().length > 0 ? detail.tagline : undefined
 
   return (
-    <section aria-labelledby="detail-overview-heading" className="flex flex-col gap-2">
-      <h2 id="detail-overview-heading" className="text-title text-text">
-        {t('detail.sections.overview')}
-      </h2>
+    <div className="flex min-w-0 flex-col gap-2">
       {tagline === undefined ? null : (
         <p className="text-caption italic text-text-muted">{tagline}</p>
       )}
@@ -32,6 +33,6 @@ export const DetailOverview = ({ detail }: DetailOverviewProps) => {
         showMoreLabel={t('detail.overview.showMore')}
         showLessLabel={t('detail.overview.showLess')}
       />
-    </section>
+    </div>
   )
 }

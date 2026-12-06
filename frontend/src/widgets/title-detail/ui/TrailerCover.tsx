@@ -7,7 +7,7 @@ import {
   toLocaleCode,
   trailerTypeLabelKey,
 } from '@/entities/catalog'
-import type { TrailerVideo } from '@/entities/catalog'
+import type { CatalogPoster, TrailerVideo } from '@/entities/catalog'
 import { Button } from '@/shared/ui'
 import {
   TRAILER_PLATFORM_NAME,
@@ -85,9 +85,10 @@ export const TrailerDisclosure = () => {
 export interface TrailerCoverProps {
   readonly video: TrailerVideo
   readonly onPlay: (video: TrailerVideo) => void
+  readonly artwork?: CatalogPoster | undefined
 }
 
-export const TrailerCover = ({ video, onPlay }: TrailerCoverProps) => {
+export const TrailerCover = ({ video, onPlay, artwork }: TrailerCoverProps) => {
   const { t, i18n } = useTranslation()
   const language = resolveInterfaceLanguage(i18n.language)
   const locale = toLocaleCode(language)
@@ -96,21 +97,41 @@ export const TrailerCover = ({ video, onPlay }: TrailerCoverProps) => {
 
   return (
     <div className="flex min-w-0 flex-col gap-3 rounded-card border border-border bg-surface-raised p-4">
-      <p className="text-caption uppercase tracking-wide text-text-muted">
-        {t(trailerTypeLabelKey(video.type))}
-      </p>
-      <p className="min-w-0 break-words text-title text-text">{video.title}</p>
-      <p className="flex flex-wrap gap-x-3 gap-y-1 text-caption text-text-muted">
-        <span>{video.platformName}</span>
-        <span>{t('detail.trailers.list.selectedState')}</span>
-        {video.official ? <span>{t('detail.trailers.list.official')}</span> : null}
-        {languageLabel === undefined ? null : (
-          <span>{t('detail.trailers.list.language', { language: languageLabel })}</span>
+      <div className="relative aspect-video w-full overflow-hidden rounded-control border border-border bg-surface">
+        {artwork === undefined ? null : (
+          <img
+            src={artwork.url}
+            srcSet={
+              artwork.urlLarge === undefined
+                ? undefined
+                : `${artwork.url} 780w, ${artwork.urlLarge} 1280w`
+            }
+            sizes="(min-width: 768px) 40rem, 100vw"
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-0 h-full w-full object-cover opacity-40"
+          />
         )}
-        {published === undefined ? null : (
-          <span>{t('detail.trailers.list.published', { date: published })}</span>
-        )}
-      </p>
+        <div className="relative flex h-full flex-col justify-end gap-1 p-3">
+          <p className="text-caption uppercase tracking-wide text-text-muted">
+            {t(trailerTypeLabelKey(video.type))}
+          </p>
+          <p className="min-w-0 break-words text-title text-text">{video.title}</p>
+          <p className="flex flex-wrap gap-x-3 gap-y-1 text-caption text-text-muted">
+            <span>{video.platformName}</span>
+            <span>{t('detail.trailers.list.selectedState')}</span>
+            {video.official ? <span>{t('detail.trailers.list.official')}</span> : null}
+            {languageLabel === undefined ? null : (
+              <span>{t('detail.trailers.list.language', { language: languageLabel })}</span>
+            )}
+            {published === undefined ? null : (
+              <span>{t('detail.trailers.list.published', { date: published })}</span>
+            )}
+          </p>
+        </div>
+      </div>
       <p className="text-caption text-text-muted">{t('detail.trailers.mode.embedded')}</p>
       <TrailerDisclosure />
       <div className="flex flex-wrap items-start gap-3">

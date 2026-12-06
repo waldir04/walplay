@@ -76,7 +76,7 @@ describe('TitleDetailPage unsupported stored region', () => {
     )
 
     expect(await screen.findByText('Availability in France (FR)')).toBeInTheDocument()
-    expect(screen.getByText('Region not supported')).toBeInTheDocument()
+    expect(await screen.findByText('Region not supported')).toBeInTheDocument()
     await waitFor(() =>
       expect(fetchAvailability).toHaveBeenCalledWith({
         mediaType: 'movie',

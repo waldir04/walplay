@@ -64,6 +64,7 @@ describe('TitleDetailPage availability', () => {
     await screen.findByRole('heading', { level: 1, name: 'Fight Club' })
 
     expect(screen.queryByRole('heading', { name: 'Where to watch' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Where to watch' })).toBeNull()
     expect(fetchAvailability).not.toHaveBeenCalled()
     expect(fetchAvailabilityRegions).not.toHaveBeenCalled()
     expect(screen.getByText(/This product uses the TMDB API/)).toBeInTheDocument()
@@ -75,6 +76,7 @@ describe('TitleDetailPage availability', () => {
     expect(
       await screen.findByRole('heading', { level: 2, name: 'Where to watch' })
     ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Where to watch' })).toBeInTheDocument()
     await waitFor(() =>
       expect(fetchAvailability).toHaveBeenCalledWith({
         mediaType: 'movie',
@@ -101,12 +103,14 @@ describe('TitleDetailPage availability', () => {
       level: 2,
       name: 'Where to watch',
     })
-    const actions = screen.getByRole('heading', { level: 2, name: 'Actions' })
+    const overview = document.getElementById('overview')
     const seasons = screen.getByRole('heading', { level: 2, name: 'Seasons' })
     const cast = await screen.findByRole('heading', { level: 2, name: 'Cast' })
 
+    expect(overview).not.toBeNull()
     expect(
-      actions.compareDocumentPosition(availability) & Node.DOCUMENT_POSITION_FOLLOWING
+      (overview as HTMLElement).compareDocumentPosition(availability) &
+        Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy()
     expect(
       availability.compareDocumentPosition(seasons) & Node.DOCUMENT_POSITION_FOLLOWING
@@ -128,6 +132,7 @@ describe('TitleDetailPage availability', () => {
     expect(
       await screen.findByRole('heading', { level: 2, name: 'Where to watch' })
     ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Where to watch' })).toBeInTheDocument()
     await waitFor(() =>
       expect(fetchAvailability).toHaveBeenCalledWith({
         mediaType: 'tv',
@@ -145,6 +150,7 @@ describe('TitleDetailPage availability', () => {
       await screen.findByRole('heading', { level: 1, name: 'Title not found' })
     ).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Where to watch' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Where to watch' })).toBeNull()
     expect(fetchAvailability).not.toHaveBeenCalled()
     expect(fetchAvailabilityRegions).not.toHaveBeenCalled()
   })

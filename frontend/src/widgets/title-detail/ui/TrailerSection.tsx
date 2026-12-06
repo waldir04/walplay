@@ -7,7 +7,7 @@ import {
   resolveInterfaceLanguage,
   toLocaleCode,
 } from '@/entities/catalog'
-import type { TrailerMeta, TrailerVideo, TrailersData } from '@/entities/catalog'
+import type { CatalogPoster, TrailerMeta, TrailerVideo, TrailersData } from '@/entities/catalog'
 import { useEmbedWidth, useTrailerPlayback } from '@/features/play-trailer'
 import { LiveRegion, Skeleton } from '@/shared/ui'
 
@@ -15,7 +15,8 @@ import { TrailerCover, TrailerDisclosure, TrailerExternalLink } from './TrailerC
 import { TrailerList } from './TrailerList'
 import { TrailerPlayer } from './TrailerPlayer'
 
-export const TRAILER_SECTION_HEADING_ID = 'trailer-heading'
+export const TRAILER_SECTION_ID = 'videos'
+export const TRAILER_SECTION_HEADING_ID = 'videos-heading'
 
 export type TrailerSectionStatus = 'loading' | 'error' | 'ready' | 'stale'
 
@@ -30,6 +31,7 @@ export interface TrailerSectionState {
 export interface TrailerSectionProps {
   readonly state: TrailerSectionState
   readonly headingId?: string
+  readonly artwork?: CatalogPoster | undefined
 }
 
 const LoadingSkeleton = () => {
@@ -120,9 +122,10 @@ interface TrailerInventoryProps {
   readonly data: TrailersData & { readonly state: 'available' }
   readonly meta: TrailerMeta | undefined
   readonly stale: boolean
+  readonly artwork?: CatalogPoster | undefined
 }
 
-const TrailerInventory = ({ data, meta, stale }: TrailerInventoryProps) => {
+const TrailerInventory = ({ data, meta, stale, artwork }: TrailerInventoryProps) => {
   const { t, i18n } = useTranslation()
   const language = resolveInterfaceLanguage(i18n.language)
   const ranked = rankTrailerVideos(data.videos, language)
@@ -174,7 +177,7 @@ const TrailerInventory = ({ data, meta, stale }: TrailerInventoryProps) => {
             <TrailerExternalLink video={active} />
           </div>
         ) : (
-          <TrailerCover video={selected} onPlay={playback.activate} />
+          <TrailerCover video={selected} onPlay={playback.activate} artwork={artwork} />
         )}
       </div>
 
@@ -185,6 +188,7 @@ const TrailerInventory = ({ data, meta, stale }: TrailerInventoryProps) => {
           selectedId={selected?.id}
           playingVideoId={playing && active !== undefined ? active.id : null}
           onSelect={playback.activate}
+          artwork={artwork}
         />
       </div>
 
@@ -197,6 +201,7 @@ const TrailerInventory = ({ data, meta, stale }: TrailerInventoryProps) => {
 export const TrailerSection = ({
   state,
   headingId = TRAILER_SECTION_HEADING_ID,
+  artwork,
 }: TrailerSectionProps) => {
   const { t } = useTranslation()
   const [retryAnnouncement, setRetryAnnouncement] = useState('')
@@ -213,12 +218,14 @@ export const TrailerSection = ({
 
   return (
     <section
+      id={TRAILER_SECTION_ID}
+      tabIndex={-1}
       aria-labelledby={headingId}
       aria-busy={state.status === 'loading'}
-      className="flex min-w-0 flex-col gap-3"
+      className="detail-section-target flex min-w-0 flex-col gap-3"
     >
-      <h2 id={headingId} tabIndex={-1} className="text-title text-text">
-        {t('detail.trailers.heading')}
+      <h2 id={headingId} className="text-title text-text">
+        {t('detail.sections.videos')}
       </h2>
 
       {state.status === 'loading' ? <LoadingSkeleton /> : null}
@@ -261,6 +268,7 @@ export const TrailerSection = ({
           data={available}
           meta={state.meta}
           stale={state.status === 'stale' || state.meta?.stale === true}
+          artwork={artwork}
         />
       ) : null}
 

@@ -16,6 +16,15 @@ describe('CatalogCard long titles', () => {
     expect(screen.getByRole('link')).toHaveAccessibleName(new RegExp('^El extraordinariamente'))
   })
 
+  it('offers a wrapping treatment that keeps the full title visible', async () => {
+    const item = itemWithLongSpanishTitle()
+    await renderWithProviders(<CatalogCard item={item} wrapTitle />, { locale: 'es' })
+
+    const title = screen.getByText(item.title)
+    expect(title.className).toContain('break-words')
+    expect(title.className).not.toContain('line-clamp-2')
+  })
+
   it('never hides the only occurrence of the title', async () => {
     const item = itemWithLongSpanishTitle()
     const { container } = await renderWithProviders(<CatalogCard item={item} />, { locale: 'es' })

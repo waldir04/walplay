@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
 import { EpisodeList } from './EpisodeList'
@@ -43,6 +44,22 @@ describe('EpisodeList', () => {
     expect(image).toHaveAttribute('alt', '')
     expect(image).toHaveAttribute('aria-hidden', 'true')
     expect(image).toHaveAttribute('loading', 'lazy')
+  })
+
+  it('uses the shared disclosure contract for a long episode overview', async () => {
+    const longOverview = 'A long episode overview sentence. '.repeat(30)
+    const { container } = await renderWithProviders(
+      <EpisodeList episodes={[{ number: 1, name: 'Secrets', overview: longOverview }]} />
+    )
+    const paragraph = container.querySelector('p.whitespace-pre-line')
+    expect(paragraph?.textContent).not.toBe(longOverview)
+    expect(paragraph?.textContent).toContain('…')
+    expect(screen.getByRole('button', { name: 'Show more' })).toHaveAttribute(
+      'aria-expanded',
+      'false'
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Show more' }))
+    expect(container.querySelector('p.whitespace-pre-line')?.textContent).toBe(longOverview)
   })
 
   it('shows the localized empty state inside the episode area', async () => {

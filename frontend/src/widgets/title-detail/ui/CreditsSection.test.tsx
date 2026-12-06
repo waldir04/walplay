@@ -7,14 +7,15 @@ import { creditsEnvelope, emptyCreditsEnvelope } from '@/test/fixtures/detail'
 import { renderWithProviders } from '@/test/renderWithProviders'
 
 describe('CreditsSection', () => {
-  it('renders cast and crew sections with their own headings', async () => {
+  it('renders one combined cast target with a crew subheading', async () => {
     await renderWithProviders(
       <CreditsSection
         credits={{ status: 'loaded', data: creditsEnvelope().data, onRetry: () => undefined }}
       />
     )
     expect(screen.getByRole('heading', { level: 2, name: 'Cast' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 2, name: 'Crew' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 3, name: 'Crew' })).toBeInTheDocument()
+    expect(document.getElementById('cast')).toBeInTheDocument()
     expect(screen.getByText('Edward Norton')).toBeInTheDocument()
     expect(screen.getByText('David Fincher')).toBeInTheDocument()
   })

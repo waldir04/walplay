@@ -26,9 +26,9 @@ describe('TrailerSection responsive layout', () => {
     stubMeasuredWidth(width)
     const { container } = await renderWithVideos()
 
-    const section = screen.getByRole('region', { name: 'Trailer' })
+    const section = screen.getByRole('region', { name: 'Videos' })
     expect(section.className).toContain('min-w-0')
-    expect(container.querySelector('.aspect-video')).toBeNull()
+    expect(container.querySelector('.aspect-video')).not.toBeNull()
     expect(document.body.textContent).not.toMatch(/overflow-x/)
     expect(container.querySelectorAll('[class*="w-["]')).toHaveLength(0)
   })

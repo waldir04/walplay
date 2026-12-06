@@ -189,20 +189,18 @@ describe('TitleDetailPage keyboard and announcements', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Season 2' }))
     await waitFor(() =>
-      expect(screen.getByRole('heading', { name: 'Episodes' }).closest('section')).toHaveAttribute(
-        'aria-busy',
-        'true'
-      )
+      expect(
+        screen.getByRole('heading', { name: 'Episodes' }).closest('[aria-busy]')
+      ).toHaveAttribute('aria-busy', 'true')
     )
     expect(screen.getByText('Episodes are loading')).toBeInTheDocument()
     expect(screen.getAllByText('Season 2 selected')).toHaveLength(1)
 
     release?.(seasonEnvelope(2))
     await waitFor(() =>
-      expect(screen.getByRole('heading', { name: 'Episodes' }).closest('section')).toHaveAttribute(
-        'aria-busy',
-        'false'
-      )
+      expect(
+        screen.getByRole('heading', { name: 'Episodes' }).closest('[aria-busy]')
+      ).toHaveAttribute('aria-busy', 'false')
     )
   })
 

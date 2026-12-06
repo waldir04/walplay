@@ -34,6 +34,7 @@ export interface AvailabilitySectionProps {
   readonly regionSelector?: ReactNode
   readonly attribution?: ReactNode
   readonly disclaimer?: ReactNode
+  readonly sectionId?: string | undefined
 }
 
 const HEADING_ID = 'availability-heading'
@@ -74,6 +75,7 @@ export const AvailabilitySection = ({
   regionSelector,
   attribution,
   disclaimer,
+  sectionId = 'where-to-watch',
 }: AvailabilitySectionProps) => {
   const { t, i18n } = useTranslation()
   const locale = toLocaleCode(resolveInterfaceLanguage(i18n.language))
@@ -119,10 +121,12 @@ export const AvailabilitySection = ({
 
   return (
     <section
+      id={sectionId}
+      tabIndex={-1}
       aria-labelledby={HEADING_ID}
       aria-describedby={REGION_CONTEXT_ID}
       aria-busy={state.status === 'loading'}
-      className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4"
+      className="detail-section-target flex flex-col gap-3 rounded-card border border-border bg-surface p-4"
     >
       <h2 id={HEADING_ID} className="text-title text-text">
         {t('detail.sections.availability')}

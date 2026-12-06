@@ -239,6 +239,8 @@
   "detail": {
     "sections": {
       "overview": "Overview",
+      "videos": "Videos",
+      "extendedFacts": "More details",
       "seasons": "Seasons",
       "episodes": "Episodes",
       "cast": "Cast",
@@ -246,8 +248,14 @@
       "similar": "Similar titles",
       "collection": "Collection",
       "providerMetadata": "Provider data",
-      "actions": "Actions",
       "availability": "Where to watch"
+    },
+    "navigation": {
+      "label": "Sections on this page"
+    },
+    "carousel": {
+      "previous": "Scroll {{label}} backward",
+      "next": "Scroll {{label}} forward"
     },
     "facts": {
       "releaseDate": "Release date",
@@ -390,7 +398,6 @@
       }
     },
     "trailers": {
-      "heading": "Trailer",
       "entry": "Watch trailer",
       "disclosure": {
         "loads": "Activating a video loads content from {{platform}}.",
@@ -406,6 +413,7 @@
         "play": "Play {{title}}",
         "expand": "Show more videos",
         "collapse": "Show fewer videos",
+        "expandedAnnouncement": "Showing all {{count}} videos",
         "language": "Language: {{language}}",
         "published": "Published {{date}}",
         "official": "Official"

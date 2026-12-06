@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { fireEvent, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { RelatedTitles } from './RelatedTitles'
@@ -43,6 +43,30 @@ describe('RelatedTitles', () => {
     expect(screen.getByRole('link', { name: /Related 1, Movies/ })).not.toHaveAccessibleName(
       /\d out of 10/
     )
+  })
+
+  it('reserves card and poster dimensions and keeps the carousel operable', async () => {
+    const { container } = await renderWithProviders(
+      <RelatedTitles items={items(3)} label="Similar titles" />
+    )
+
+    const listItems = container.querySelectorAll('li')
+    expect(listItems[0]?.className).toContain('w-36')
+    expect(container.querySelector('img')?.className).toContain('aspect-[2/3]')
+    expect(
+      screen.getByRole('button', { name: 'Scroll Similar titles forward' })
+    ).toBeInTheDocument()
+  })
+
+  it('uses the existing poster fallback when an image fails', async () => {
+    const { container } = await renderWithProviders(
+      <RelatedTitles items={[movieItem({ id: MOVIE_ID, title: 'Se7en' })]} label="Similar titles" />
+    )
+    const image = container.querySelector('img')
+    expect(image).not.toBeNull()
+    fireEvent.error(image as Element)
+    expect(container.querySelector('img')).toBeNull()
+    expect(container.textContent).toContain('Se7en')
   })
 
   it('keeps the list label for assistive technology', async () => {

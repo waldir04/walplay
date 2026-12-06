@@ -1,20 +1,25 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { DetailCapabilities } from '@/shared/config/detailCapabilities'
 
-import { DetailFacts, DetailHero, DetailOverview } from '@/entities/catalog'
 import type { Season, TitleDetail } from '@/entities/catalog'
 
 import { CreditsSection } from './CreditsSection'
-import { DetailActions } from './DetailActions'
 import type { CreditsSectionState } from './CreditsSection'
 import { ProviderMetadata } from './ProviderMetadata'
 import { RelatedSection } from './RelatedSection'
 import type { RelatedSectionState } from './RelatedSection'
 import { SeasonEpisodesSection } from './SeasonEpisodesSection'
 import type { SeasonSectionState } from './SeasonEpisodesSection'
-import { TRAILER_SECTION_HEADING_ID } from './TrailerSection'
+import { SectionNav } from './SectionNav'
+import { OverviewSection } from './OverviewSection'
+import {
+  buildDetailSections,
+  shouldRenderCredits,
+  shouldRenderRelated,
+} from '../model/detailSections'
+import { useSectionNavigation } from '../model/useSectionNavigation'
 
 export interface DetailStaleNote {
   readonly lastUpdatedLabel: string
@@ -59,10 +64,49 @@ export const TitleDetailView = ({
   capabilities,
 }: TitleDetailViewProps) => {
   const { t } = useTranslation()
-  const mediaTypeLabel = t(`catalog.mediaType.${detail.mediaType}`)
+
+  const creditsVisible =
+    credits !== undefined &&
+    shouldRenderCredits({
+      status: credits.status,
+      castCount: credits.data?.cast.length ?? 0,
+      crewCount: credits.data?.crew.length ?? 0,
+    })
+  const similarVisible =
+    similar !== undefined &&
+    shouldRenderRelated({ status: similar.status, itemCount: similar.items?.length })
+  const collectionVisible =
+    detail.mediaType === 'movie' &&
+    collection !== undefined &&
+    shouldRenderRelated({ status: collection.status, itemCount: collection.items?.length })
+  const seasonVisible =
+    detail.mediaType === 'tv' && season !== undefined && season.seasons.length > 0
+
+  const sections = buildDetailSections({
+    overview: true,
+    videos: trailer !== undefined,
+    'where-to-watch': availability !== undefined,
+    seasons: seasonVisible,
+    cast: creditsVisible,
+    similar: similarVisible,
+    collection: collectionVisible,
+  })
+  const items = sections.filter((section) => section.render)
+  const navigation = useSectionNavigation({ ids: items.map((item) => item.id) })
+
+  const wrapperStyle = {
+    '--detail-nav-offset': `${navigation.navHeight}px`,
+  } as CSSProperties
 
   return (
-    <div className="flex flex-col gap-section">
+    <div className="flex flex-col gap-section" style={wrapperStyle}>
+      <SectionNav
+        items={items}
+        activeId={navigation.activeId}
+        onActivate={navigation.setActiveId}
+        navRef={navigation.navRef}
+      />
+
       {stale === undefined ? null : (
         <p
           role="status"
@@ -73,22 +117,17 @@ export const TitleDetailView = ({
         </p>
       )}
 
-      <DetailHero
+      <OverviewSection
         detail={detail}
-        mediaTypeLabel={mediaTypeLabel}
-        originalTitleLabel={t('detail.facts.originalTitle')}
         returnAction={returnAction}
-      />
-      <DetailFacts detail={detail} />
-      <DetailOverview detail={detail} />
-      <DetailActions
-        detail={detail}
         capabilities={capabilities}
-        trailerEntry={trailerEntry === true ? { headingId: TRAILER_SECTION_HEADING_ID } : undefined}
+        trailerEntry={trailerEntry === true ? { targetId: 'videos' } : undefined}
       />
+
       {trailer === undefined ? null : trailer}
       {availability === undefined ? null : availability}
-      {detail.mediaType === 'tv' && season !== undefined && season.seasons.length > 0 ? (
+
+      {seasonVisible && season !== undefined ? (
         <SeasonEpisodesSection
           seasons={season.seasons}
           selectedSeason={season.selectedSeason}
@@ -98,13 +137,25 @@ export const TitleDetailView = ({
           busy={season.busy}
         />
       ) : null}
-      {credits === undefined ? null : <CreditsSection credits={credits} />}
-      {similar === undefined ? null : (
-        <RelatedSection label={t('detail.sections.similar')} related={similar} />
-      )}
-      {detail.mediaType === 'movie' && collection !== undefined ? (
-        <RelatedSection label={t('detail.sections.collection')} related={collection} />
+
+      {creditsVisible && credits !== undefined ? <CreditsSection credits={credits} /> : null}
+
+      {similarVisible && similar !== undefined ? (
+        <RelatedSection
+          sectionId="similar"
+          label={t('detail.sections.similar')}
+          related={similar}
+        />
       ) : null}
+
+      {collectionVisible && collection !== undefined ? (
+        <RelatedSection
+          sectionId="collection"
+          label={t('detail.sections.collection')}
+          related={collection}
+        />
+      ) : null}
+
       <ProviderMetadata popularity={detail.popularity} attribution={attribution} />
     </div>
   )

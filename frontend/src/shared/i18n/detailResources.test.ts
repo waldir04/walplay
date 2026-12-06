@@ -68,16 +68,17 @@ describe('detail localization resources', () => {
     expect(new Set(values).size).toBe(values.length)
     expect(Object.keys(en.detail.sections).sort()).toEqual(
       [
-        'actions',
         'availability',
         'cast',
         'collection',
         'crew',
         'episodes',
+        'extendedFacts',
         'overview',
         'providerMetadata',
         'seasons',
         'similar',
+        'videos',
       ].sort()
     )
   })
