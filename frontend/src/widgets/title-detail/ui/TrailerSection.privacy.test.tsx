@@ -52,7 +52,13 @@ describe('TrailerSection privacy', () => {
 
   it('discloses the platform, third-party loading, terms, and privacy policy before activation', async () => {
     stubMeasuredWidth(800)
+    const user = userEvent.setup()
     await renderAvailable()
+
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(document.querySelectorAll('iframe')).toHaveLength(0)
+    await user.click(screen.getByRole('button', { name: 'YouTube disclosure' }))
+    expect(screen.getByRole('dialog', { name: 'YouTube disclosure' })).toBeInTheDocument()
 
     expect(
       screen.getAllByText('Activating a video loads content from YouTube.').length

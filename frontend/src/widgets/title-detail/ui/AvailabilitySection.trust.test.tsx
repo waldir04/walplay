@@ -88,10 +88,11 @@ describe('availability trust copy', () => {
     expect(screen.getByText('Availability information not found')).toBeInTheDocument()
   })
 
-  it('renders the informational disclaimer for every ready state', async () => {
+  it('keeps the complete disclaimer out of the page surface for every ready state', async () => {
     for (const data of [availableData(), noInformationData(), unsupportedRegionData()]) {
       const { unmount } = await renderReady(data)
-      expect(screen.getByText(/Availability is informational, region-specific/)).toBeVisible()
+      expect(screen.getByRole('button', { name: 'JustWatch disclaimer' })).toBeInTheDocument()
+      expect(screen.queryByText(/Availability is informational, region-specific/)).toBeNull()
       unmount()
     }
   })
@@ -102,7 +103,6 @@ describe('availability trust copy', () => {
       attribution: <p>Availability attribution</p>,
     })
 
-    expect(screen.getByText('Availability in France (FR)')).toBeInTheDocument()
     expect(screen.getByText('Region not supported')).toBeInTheDocument()
     expect(
       screen.getByText(/Availability information is not available for France \(FR\) yet/)

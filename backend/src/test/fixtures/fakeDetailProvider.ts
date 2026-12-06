@@ -38,8 +38,11 @@ export const sampleTitleDetail = (
 })
 
 export const sampleCredits = (): Credits => ({
-  cast: [{ name: 'Edward Norton', character: 'The Narrator' }],
-  crew: [{ name: 'David Fincher', role: 'director' }],
+  cast: [
+    { name: 'Edward Norton', character: 'The Narrator', personId: 819 },
+    { name: 'Informational credit' },
+  ],
+  crew: [{ name: 'David Fincher', role: 'director', personId: 7467 }],
 })
 
 export const sampleSeasonEpisodes = (seasonNumber = 1): SeasonEpisodes => ({

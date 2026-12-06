@@ -1,7 +1,7 @@
-import { useState } from 'react'
 import type { ReactNode } from 'react'
 
 import { cn } from '@/shared/lib/cn'
+import { ImageWithFallback } from '@/shared/ui'
 import { PAGE_HEADING_ID } from '@/shared/lib/domIds'
 
 import type { TitleDetail } from '../../model/titleDetail'
@@ -22,17 +22,13 @@ export const DetailHero = ({
   returnAction,
   primaryDetails,
 }: DetailHeroProps) => {
-  const [posterFailed, setPosterFailed] = useState(false)
-  const [backdropFailed, setBackdropFailed] = useState(false)
-  const showPoster = detail.poster !== undefined && !posterFailed
-  const showBackdrop = detail.backdrop !== undefined && !backdropFailed
   const showOriginalTitle =
     detail.originalTitle !== undefined && detail.originalTitle !== detail.title
 
   return (
     <header className="relative overflow-hidden rounded-card border border-border bg-surface">
-      {showBackdrop && detail.backdrop ? (
-        <img
+      {detail.backdrop === undefined ? null : (
+        <ImageWithFallback
           src={detail.backdrop.url}
           srcSet={
             detail.backdrop.urlLarge
@@ -44,10 +40,10 @@ export const DetailHero = ({
           aria-hidden="true"
           loading="lazy"
           decoding="async"
-          onError={() => setBackdropFailed(true)}
           className="absolute inset-0 h-full w-full object-cover opacity-20"
+          fallback={null}
         />
-      ) : null}
+      )}
 
       <div className="relative flex flex-col gap-4 p-4 sm:p-6 md:flex-row md:items-start">
         <div className="order-1 flex flex-1 flex-col gap-2">
@@ -68,25 +64,23 @@ export const DetailHero = ({
         </div>
 
         <div className={cn('order-2 w-full max-w-48 shrink-0 md:max-w-56')}>
-          {showPoster && detail.poster ? (
-            <img
-              src={detail.poster.url}
-              srcSet={
-                detail.poster.urlLarge
+          <ImageWithFallback
+            src={detail.poster?.url}
+            srcSet={
+              detail.poster === undefined
+                ? undefined
+                : detail.poster.urlLarge
                   ? `${detail.poster.url} 342w, ${detail.poster.urlLarge} 780w`
                   : `${detail.poster.url} 342w, ${detail.poster.url} 780w`
-              }
-              sizes="(min-width: 768px) 224px, 60vw"
-              alt=""
-              aria-hidden="true"
-              loading="lazy"
-              decoding="async"
-              onError={() => setPosterFailed(true)}
-              className="aspect-[2/3] w-full rounded-control border border-border object-cover"
-            />
-          ) : (
-            <PosterFallback title={detail.title} mediaTypeLabel={mediaTypeLabel} />
-          )}
+            }
+            sizes="(min-width: 768px) 224px, 60vw"
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            decoding="async"
+            className="aspect-[2/3] w-full rounded-control border border-border object-cover"
+            fallback={<PosterFallback title={detail.title} mediaTypeLabel={mediaTypeLabel} />}
+          />
         </div>
       </div>
     </header>

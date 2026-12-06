@@ -20,6 +20,21 @@ describe('CrewList', () => {
     expect(screen.getAllByText('Writer').length).toBe(3)
   })
 
+  it('renders the crew preview as a horizontal carousel', async () => {
+    const { container } = await renderWithProviders(<CrewList crew={makeCrew(9)} />)
+    const list = screen.getByRole('list', { name: 'Crew' })
+    expect(list.querySelectorAll('li')).toHaveLength(6)
+    expect(list.className).toContain('w-max')
+    expect(list.className).toContain('flex-nowrap')
+    expect(list.parentElement?.className).toContain('overflow-x-auto')
+    const items = container.querySelectorAll('li')
+    for (const item of items) {
+      expect(item.className).toContain('w-64')
+      expect(item.className).toContain('shrink-0')
+      expect(item.className).toContain('snap-start')
+    }
+  })
+
   it('localizes roles for Spanish', async () => {
     await renderWithProviders(<CrewList crew={makeCrew(2)} />, { locale: 'es' })
     expect(screen.getByText('Dirección')).toBeInTheDocument()

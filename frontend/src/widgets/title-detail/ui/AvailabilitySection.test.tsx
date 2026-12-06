@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
+import { AvailabilityRegionSelector } from '@/features/select-availability-region'
 import type { AvailableData } from '@/entities/catalog'
 
 import { AvailabilitySection } from './AvailabilitySection'
@@ -23,13 +24,19 @@ const renderSection = async (props: Partial<AvailabilitySectionProps> = {}) =>
   )
 
 describe('AvailabilitySection available state', () => {
-  it('renders the section heading and the region context', async () => {
-    await renderSection()
+  it('renders the heading and places the selector where the region line used to be', async () => {
+    await renderSection({
+      regionSelector: (
+        <AvailabilityRegionSelector value="CO" regions={['CO', 'US']} onChange={vi.fn()} />
+      ),
+    })
 
     expect(screen.getByRole('heading', { level: 2, name: 'Where to watch' })).toBeInTheDocument()
-    expect(screen.getByText('Availability in Colombia (CO)')).toBeInTheDocument()
+    expect(screen.getByLabelText('Availability region')).toBeInTheDocument()
+    expect(screen.queryByText(/Availability in Colombia/)).toBeNull()
     const section = screen.getByRole('region', { name: 'Where to watch' })
-    expect(section).toHaveAttribute('aria-describedby', 'availability-region-context')
+    expect(section).not.toHaveAttribute('aria-describedby', 'availability-region-context')
+    expect(section.querySelector('#availability-region-context')).toBeNull()
   })
 
   it('renders categories in the fixed order regardless of source order', async () => {
@@ -55,8 +62,11 @@ describe('AvailabilitySection available state', () => {
   it('renders provider names in source order', async () => {
     await renderSection()
 
-    const items = screen.getAllByRole('listitem').map((item) => item.textContent)
-    expect(items).toEqual(['HBO Max', 'Movistar Play', 'Google Play Movies'])
+    const badges = screen
+      .getAllByRole('img')
+      .map((badge) => badge.getAttribute('aria-label'))
+      .filter((name) => name !== null && name !== '')
+    expect(badges).toEqual(['HBO Max', 'Movistar Play', 'Google Play Movies'])
   })
 
   it('renders a provider that appears in two categories in both categories', async () => {
@@ -72,7 +82,7 @@ describe('AvailabilitySection available state', () => {
       state: { status: 'ready', data, meta: availabilityMeta(), onRetry: vi.fn() },
     })
 
-    expect(screen.getAllByText('HBO Max')).toHaveLength(2)
+    expect(screen.getAllByRole('img', { name: 'HBO Max' })).toHaveLength(2)
   })
 
   it('never renders provider rows as links', async () => {
@@ -98,14 +108,16 @@ describe('AvailabilitySection available state', () => {
   it('does not offer playback, download, or subscription actions', async () => {
     await renderSection()
 
-    expect(screen.queryAllByRole('button')).toHaveLength(0)
+    expect(screen.getAllByRole('button')).toHaveLength(1)
+    expect(screen.getByRole('button', { name: 'JustWatch disclaimer' })).toBeInTheDocument()
     expect(screen.queryByText(/play now|download|subscribe now|start watching/i)).toBeNull()
   })
 
-  it('renders the attribution and disclaimer slots', async () => {
+  it('keeps the attribution visible and the complete disclaimer behind its trigger', async () => {
     await renderSection({ attribution: <p>Availability attribution</p> })
 
     expect(screen.getByText('Availability attribution')).toBeInTheDocument()
-    expect(screen.getByText(/Walplay does not host or stream content/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'JustWatch disclaimer' })).toBeInTheDocument()
+    expect(screen.queryByText(/Walplay does not host or stream content/)).toBeNull()
   })
 })

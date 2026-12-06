@@ -31,6 +31,8 @@ export interface CarouselProps {
   readonly previousLabel?: string
   readonly nextLabel?: string
   readonly listId?: string
+  /** When nested inside an already-labelled section, avoid a duplicate landmark. */
+  readonly landmark?: boolean
 }
 
 export const Carousel = ({
@@ -42,6 +44,7 @@ export const Carousel = ({
   previousLabel,
   nextLabel,
   listId,
+  landmark = true,
 }: CarouselProps) => {
   const { t } = useTranslation()
   const scrollRef = useRef<HTMLDivElement | null>(null)
@@ -107,8 +110,13 @@ export const Carousel = ({
   const resolvedPreviousLabel = previousLabel ?? t('detail.carousel.previous', { label })
   const resolvedNextLabel = nextLabel ?? t('detail.carousel.next', { label })
 
+  const Wrapper = landmark ? 'section' : 'div'
+
   return (
-    <section aria-label={label} className={cn('flex min-w-0 flex-col gap-2', className)}>
+    <Wrapper
+      {...(landmark ? { 'aria-label': label } : {})}
+      className={cn('flex min-w-0 flex-col gap-2', className)}
+    >
       <div
         className={cn(
           'hidden items-center justify-end gap-2 md:flex',
@@ -149,6 +157,6 @@ export const Carousel = ({
           {children}
         </ul>
       </div>
-    </section>
+    </Wrapper>
   )
 }

@@ -44,7 +44,8 @@ describe('TrailerSection activation', () => {
     await renderReady()
 
     expect(screen.getAllByText('Official Trailer').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('Selected').length).toBeGreaterThan(0)
+    expect(screen.queryByText('Selected')).toBeNull()
+    expect(document.querySelectorAll('li[aria-current="true"]')).toHaveLength(1)
     expect(screen.queryByTitle('Official Trailer — YouTube player')).toBeNull()
     expect(document.querySelectorAll('iframe')).toHaveLength(0)
     expect(screen.queryByText(/selected\. Loading/)).toBeNull()
@@ -155,6 +156,23 @@ describe('TrailerSection activation', () => {
       screen.getByText('Captions are controlled by YouTube and the video’s owner.')
     ).toBeInTheDocument()
   })
+})
+
+it('uses the YouTube icon instead of a text button while a video is playing', async () => {
+  stubMeasuredWidth(1024)
+  const user = userEvent.setup()
+  await renderReady()
+
+  await user.click(screen.getAllByRole('button', { name: 'Play Official Trailer' })[0]!)
+  expect(document.querySelector('iframe')).not.toBeNull()
+
+  const externalLinks = screen.getAllByRole('link', { name: /Watch on YouTube/ })
+  expect(externalLinks.length).toBeGreaterThan(0)
+  for (const link of externalLinks) {
+    expect(link.querySelector('svg')).not.toBeNull()
+    expect(link.textContent).toBe('')
+  }
+  expect(screen.queryByText('Watch on YouTube')).toBeNull()
 })
 
 describe('trailer metadata fixture', () => {

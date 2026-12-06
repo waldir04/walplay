@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@/shared/lib/cn'
+import { selectionSurfaceClasses } from '@/shared/lib/selectionStyles'
 import type { Season } from '@/entities/catalog'
 
 import { seasonOptionLabel } from '../model/seasonAddress'
@@ -35,17 +36,14 @@ export const SeasonSelector = ({
                 onClick={() => onSelectSeason(season.number)}
                 className={cn(
                   'flex min-h-11 min-w-11 flex-col items-start justify-center whitespace-nowrap rounded-control border px-3 py-1.5 text-caption transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none',
-                  isSelected
-                    ? 'border-primary bg-surface-raised font-semibold text-primary'
-                    : 'border-border bg-surface text-text hover:bg-surface-raised'
+                  selectionSurfaceClasses(
+                    isSelected,
+                    'border-border bg-surface text-text hover:bg-surface-raised'
+                  ),
+                  isSelected && 'font-semibold text-primary'
                 )}
               >
                 <span>{seasonOptionLabel(season, t)}</span>
-                {isSelected ? (
-                  <span className="text-caption text-text-muted">
-                    {t('detail.seasons.selected')}
-                  </span>
-                ) : null}
               </button>
             </li>
           )

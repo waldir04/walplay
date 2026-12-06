@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-import { ExpandableText } from '@/shared/ui'
+import { ExpandableText, ImageWithFallback } from '@/shared/ui'
 import { EPISODE_OVERVIEW_PREVIEW_CODE_POINTS } from '@/shared/config/constants'
 
 import {
@@ -53,13 +53,19 @@ export const EpisodeList = ({ episodes }: EpisodeListProps) => {
             className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4 sm:flex-row"
           >
             {episode.still === undefined ? null : (
-              <img
+              <ImageWithFallback
                 src={episode.still.url}
                 alt=""
                 aria-hidden="true"
                 loading="lazy"
                 decoding="async"
                 className="aspect-video w-full shrink-0 rounded-control object-cover sm:w-48"
+                fallback={
+                  <span
+                    aria-hidden="true"
+                    className="block aspect-video w-full shrink-0 rounded-control border border-border bg-surface-raised sm:w-48"
+                  />
+                }
               />
             )}
             <div className="flex flex-1 flex-col gap-2">

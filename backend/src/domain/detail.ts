@@ -51,6 +51,7 @@ export interface EpisodeDuration {
 export interface Person {
   readonly name: string
   readonly profile?: CatalogPoster
+  readonly personId?: number
 }
 
 export interface CastCredit extends Person {

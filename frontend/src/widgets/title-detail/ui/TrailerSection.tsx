@@ -9,9 +9,15 @@ import {
 } from '@/entities/catalog'
 import type { CatalogPoster, TrailerMeta, TrailerVideo, TrailersData } from '@/entities/catalog'
 import { useEmbedWidth, useTrailerPlayback } from '@/features/play-trailer'
-import { LiveRegion, Skeleton } from '@/shared/ui'
+import { CircleIconControl, InfoIcon, LiveRegion, Skeleton } from '@/shared/ui'
+import {
+  TRAILER_PLATFORM_NAME,
+  TRAILER_PLATFORM_PRIVACY_URL,
+  TRAILER_PLATFORM_TERMS_URL,
+} from '@/shared/config/trailerPlatform'
 
-import { TrailerCover, TrailerDisclosure, TrailerExternalLink } from './TrailerCover'
+import { DisclosureDialog } from './DisclosureDialog'
+import { TrailerCover, TrailerExternalLink } from './TrailerCover'
 import { TrailerList } from './TrailerList'
 import { TrailerPlayer } from './TrailerPlayer'
 
@@ -182,7 +188,6 @@ const TrailerInventory = ({ data, meta, stale, artwork }: TrailerInventoryProps)
       </div>
 
       <div className="flex min-w-0 flex-col gap-2">
-        <TrailerDisclosure />
         <TrailerList
           videos={ranked}
           selectedId={selected?.id}
@@ -198,6 +203,42 @@ const TrailerInventory = ({ data, meta, stale, artwork }: TrailerInventoryProps)
   )
 }
 
+const YouTubeDisclosureContent = () => {
+  const { t } = useTranslation()
+  const platform = TRAILER_PLATFORM_NAME
+  return (
+    <>
+      <p>{t('detail.trailers.disclosure.loads', { platform })}</p>
+      <p>{t('detail.trailers.disclosure.hostingNote')}</p>
+      <p>{t('detail.trailers.disclosure.privacyNote')}</p>
+      <ul className="flex flex-wrap gap-x-4 gap-y-1">
+        <li>
+          <a
+            href={TRAILER_PLATFORM_TERMS_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          >
+            {t('detail.trailers.disclosure.terms', { platform })}
+            <span className="sr-only">. {t('detail.trailers.external.newTab')}</span>
+          </a>
+        </li>
+        <li>
+          <a
+            href={TRAILER_PLATFORM_PRIVACY_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          >
+            {t('detail.trailers.disclosure.privacy', { platform })}
+            <span className="sr-only">. {t('detail.trailers.external.newTab')}</span>
+          </a>
+        </li>
+      </ul>
+    </>
+  )
+}
+
 export const TrailerSection = ({
   state,
   headingId = TRAILER_SECTION_HEADING_ID,
@@ -205,6 +246,7 @@ export const TrailerSection = ({
 }: TrailerSectionProps) => {
   const { t } = useTranslation()
   const [retryAnnouncement, setRetryAnnouncement] = useState('')
+  const [disclosureOpen, setDisclosureOpen] = useState(false)
   const data = state.data
   const available = data !== undefined && data.state === 'available' ? data : undefined
 
@@ -224,9 +266,26 @@ export const TrailerSection = ({
       aria-busy={state.status === 'loading'}
       className="detail-section-target flex min-w-0 flex-col gap-3"
     >
-      <h2 id={headingId} className="text-title text-text">
-        {t('detail.sections.videos')}
-      </h2>
+      <div className="flex items-center justify-between gap-3">
+        <h2 id={headingId} className="text-title text-text">
+          {t('detail.sections.videos')}
+        </h2>
+        <CircleIconControl
+          as="button"
+          label={t('detail.disclosures.youtube.trigger')}
+          tooltip={t('detail.disclosures.youtube.triggerTooltip')}
+          icon={<InfoIcon />}
+          onClick={() => setDisclosureOpen(true)}
+        />
+      </div>
+      <DisclosureDialog
+        open={disclosureOpen}
+        onClose={() => setDisclosureOpen(false)}
+        title={t('detail.disclosures.youtube.title')}
+        description={t('detail.disclosures.youtube.description')}
+      >
+        <YouTubeDisclosureContent />
+      </DisclosureDialog>
 
       {state.status === 'loading' ? <LoadingSkeleton /> : null}
 

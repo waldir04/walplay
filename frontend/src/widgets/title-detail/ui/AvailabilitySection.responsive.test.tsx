@@ -47,9 +47,8 @@ describe('AvailabilitySection responsive structure', () => {
     const section = screen.getByRole('region', { name: 'Where to watch' })
     expect(section.className).toContain('flex-col')
 
-    const regionRow = section.querySelector('#availability-region-context')?.parentElement
-    expect(regionRow?.className).toContain('flex-wrap')
-    expect(regionRow?.className).toContain('sm:flex-row')
+    expect(screen.getByLabelText('Availability region')).toBeInTheDocument()
+    expect(section.querySelector('#availability-region-context')).toBeNull()
 
     const lists = container.querySelectorAll('ul')
     for (const list of lists) {
@@ -61,10 +60,30 @@ describe('AvailabilitySection responsive structure', () => {
   it('wraps long and non-Latin provider names without clipping', async () => {
     await renderSection()
 
-    const longItem = screen.getByText(longName)
-    expect(longItem.className).toContain('break-words')
-    expect(longItem.className).toContain('min-w-0')
-    expect(screen.getByText('サービス・プロバイダー')).toBeVisible()
+    expect(screen.getByRole('img', { name: longName })).toBeVisible()
+    expect(screen.getByRole('img', { name: 'サービス・プロバイダー' })).toBeVisible()
+  })
+
+  it('keeps provider badges and the TMDB mark at target size', async () => {
+    for (const width of [360, 768, 1024, 1440]) {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width })
+      const { unmount, container } = await renderSection()
+
+      const badges = screen.getAllByRole('img')
+      expect(badges.length).toBeGreaterThan(0)
+      for (const badge of badges) {
+        expect(badge.className).toContain('h-12')
+        expect(badge.className).toContain('w-12')
+        expect(badge.className).toContain('rounded-full')
+      }
+
+      const mark = screen.getByRole('link', { name: /View availability details on TMDB/ })
+      expect(mark.className).toContain('h-11')
+      expect(mark.className).toContain('rounded-full')
+      expect(screen.queryByRole('button', { name: /TMDB availability link/ })).toBeNull()
+      expect(container.querySelectorAll('[hidden]')).toHaveLength(0)
+      unmount()
+    }
   })
 
   it('keeps controls at target size and never hides them inline', async () => {
@@ -72,8 +91,8 @@ describe('AvailabilitySection responsive structure', () => {
 
     expect(screen.getByLabelText('Availability region')).toHaveClass('min-h-11')
     const destination = screen.getByRole('link')
-    expect(destination.className).toContain('max-w-full')
-    expect(destination.className).not.toContain('overflow-hidden')
+    expect(destination.className).toContain('h-11')
+    expect(destination.className).toContain('rounded-full')
     expect(container.querySelectorAll('[hidden]')).toHaveLength(0)
   })
 

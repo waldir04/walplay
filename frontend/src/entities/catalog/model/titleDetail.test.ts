@@ -5,6 +5,7 @@ import {
   TITLE_STATUS_LABEL_KEYS,
   collectionEnvelopeSchema,
   creditsEnvelopeSchema,
+  creditsSchema,
   detailEnvelopeSchema,
   episodeSchema,
   seasonEnvelopeSchema,
@@ -94,4 +95,44 @@ describe('title detail model', () => {
     expect(TITLE_STATUS_LABEL_KEYS['in-production']).toBe('detail.status.inProduction')
     expect(CREW_ROLE_LABEL_KEYS.director).toBe('detail.crewRole.director')
   })
+})
+
+describe('credits person identifier schema', () => {
+  const base = {
+    cast: [
+      {
+        name: 'Edward Norton',
+        character: 'The Narrator',
+        personId: 819,
+      },
+    ],
+    crew: [{ name: 'David Fincher', role: 'director', personId: 7467 }],
+  }
+
+  it('accepts a valid positive safe integer identifier', () => {
+    const parsed = creditsSchema.parse(base)
+    expect(parsed.cast[0]?.personId).toBe(819)
+    expect(parsed.crew[0]?.personId).toBe(7467)
+  })
+
+  it('keeps a credit informational when the field is missing', () => {
+    const parsed = creditsSchema.parse({
+      cast: [{ name: 'Informational credit' }],
+      crew: [{ name: 'Informational crew', role: 'writer' }],
+    })
+    expect(parsed.cast[0]?.personId).toBeUndefined()
+    expect(parsed.crew[0]?.personId).toBeUndefined()
+  })
+
+  it.each([0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, Number.MAX_SAFE_INTEGER + 1])(
+    'normalizes a present invalid identifier %s to undefined without failing the payload',
+    (personId) => {
+      const parsed = creditsSchema.parse({
+        cast: [{ name: 'Edward Norton', personId }],
+        crew: [{ name: 'David Fincher', role: 'director', personId }],
+      })
+      expect(parsed.cast[0]?.personId).toBeUndefined()
+      expect(parsed.crew[0]?.personId).toBeUndefined()
+    }
+  )
 })

@@ -1,5 +1,6 @@
 import { screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
 
 import { movieDetail } from '@/test/fixtures/detail'
 import { renderWithProviders } from '@/test/renderWithProviders'
@@ -27,23 +28,40 @@ describe('DetailActions', () => {
     expect(container).toBeEmptyDOMElement()
   })
 
-  it('renders personal-list controls with production capability defaults', async () => {
+  it('renders circular icon-only personal-list controls with localized names and tooltips', async () => {
+    const user = userEvent.setup()
     await renderWithProviders(<DetailActions detail={movieDetail()} />)
 
-    expect(screen.getByRole('button', { name: 'Add Fight Club to watchlist' })).toBeInTheDocument()
+    const watchlist = screen.getByRole('button', { name: 'Add Fight Club to watchlist' })
+    const favorites = screen.getByRole('button', { name: 'Add Fight Club to favorites' })
+    expect(watchlist).toHaveAttribute('aria-pressed', 'false')
+    expect(favorites).toHaveAttribute('aria-pressed', 'false')
+    expect(watchlist.className).toContain('rounded-full')
+    expect(screen.queryByText('Add to watchlist')).toBeNull()
+
+    await user.tab()
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Add to watchlist')
   })
 
-  it('renders a keyboard-operable in-page trailer entry only when inventory is known', async () => {
+  it('renders a keyboard-operable circular trailer entry only when inventory is known', async () => {
+    const user = userEvent.setup()
+    const scrollIntoView = vi.fn()
+    HTMLElement.prototype.scrollIntoView = scrollIntoView
     await renderWithProviders(
-      <DetailActions
-        detail={movieDetail()}
-        capabilities={{ trailer: true, availability: false, personalLists: false }}
-        trailerEntry={{ targetId: 'videos' }}
-      />
+      <>
+        <DetailActions
+          detail={movieDetail()}
+          capabilities={{ trailer: true, availability: false, personalLists: false }}
+          trailerEntry={{ targetId: 'videos' }}
+        />
+        <div id="videos" />
+      </>
     )
-    const link = screen.getByRole('link', { name: 'Watch trailer' })
-    expect(link).toHaveAttribute('href', '#videos')
-    expect(screen.queryByRole('heading', { level: 2, name: 'Actions' })).toBeNull()
+    const entry = screen.getByRole('button', { name: 'Watch trailer' })
+    expect(entry.className).toContain('rounded-full')
+
+    await user.click(entry)
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'start', behavior: 'smooth' })
     expect(document.querySelector('iframe')).toBeNull()
     expect(document.querySelector('video')).toBeNull()
   })
@@ -58,5 +76,11 @@ describe('DetailActions', () => {
     )
     expect(document.body.textContent).not.toMatch(/coming soon|availability/i)
     expect(screen.queryByRole('button', { name: /availability/i })).toBeNull()
+  })
+
+  it('keeps the guest-storage notice visible below the icon controls', async () => {
+    await renderWithProviders(<DetailActions detail={movieDetail()} />)
+    expect(screen.getByText('Saved titles stay on this device only.')).toBeVisible()
+    expect(screen.queryByText('Actions')).toBeNull()
   })
 })

@@ -85,8 +85,9 @@ describe('TitleDetailPage availability', () => {
       })
     )
     expect(fetchAvailabilityRegions).toHaveBeenCalledTimes(1)
-    expect(screen.getByText('Availability in Colombia (CO)')).toBeInTheDocument()
-    expect(screen.getByText('HBO Max')).toBeInTheDocument()
+    expect(screen.getByLabelText('Availability region')).toBeInTheDocument()
+    expect(screen.queryByText(/Availability in Colombia/)).toBeNull()
+    expect(screen.getByRole('img', { name: 'HBO Max' })).toBeInTheDocument()
   })
 
   it('places the section after the action area and before seasons and credits', async () => {

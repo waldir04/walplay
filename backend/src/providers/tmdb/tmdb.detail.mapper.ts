@@ -316,7 +316,11 @@ const mapGenres = (
   return mapped
 }
 
+const toPersonId = (id: number | null | undefined): number | undefined =>
+  typeof id === 'number' && Number.isSafeInteger(id) && id > 0 ? id : undefined
+
 const buildPerson = (
+  id: number | null | undefined,
   name: string | null | undefined,
   profilePath: string | null | undefined,
   profile: ArtworkResolvers['profile']
@@ -326,9 +330,11 @@ const buildPerson = (
     return null
   }
   const resolvedProfile = profile?.(profilePath)
+  const personId = toPersonId(id)
   return {
     name: normalizedName,
     ...(resolvedProfile === undefined ? {} : { profile: resolvedProfile }),
+    ...(personId === undefined ? {} : { personId }),
   }
 }
 
@@ -344,7 +350,7 @@ export const mapMovieCredits = (
     if (cast.length >= CAST_PREVIEW_LIMIT) {
       break
     }
-    const person = buildPerson(credit.name, credit.profile_path, profile)
+    const person = buildPerson(credit.id, credit.name, credit.profile_path, profile)
     if (person === null) {
       continue
     }
@@ -359,7 +365,7 @@ export const mapMovieCredits = (
       break
     }
     const role = mapCrewRole(credit.job)
-    const person = buildPerson(credit.name, credit.profile_path, profile)
+    const person = buildPerson(credit.id, credit.name, credit.profile_path, profile)
     if (role === undefined || person === null) {
       continue
     }
@@ -383,7 +389,7 @@ export const mapTvCredits = (
     if (cast.length >= CAST_PREVIEW_LIMIT) {
       break
     }
-    const person = buildPerson(credit.name, credit.profile_path, profile)
+    const person = buildPerson(credit.id, credit.name, credit.profile_path, profile)
     if (person === null) {
       continue
     }
@@ -399,7 +405,7 @@ export const mapTvCredits = (
     if (crew.length >= CREW_PREVIEW_LIMIT) {
       break
     }
-    const person = buildPerson(credit.name, credit.profile_path, profile)
+    const person = buildPerson(credit.id, credit.name, credit.profile_path, profile)
     if (person === null) {
       continue
     }

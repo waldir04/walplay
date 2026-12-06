@@ -113,6 +113,7 @@ export type {
   SearchPageRequest,
   SectionPageRequest,
 } from './api/catalogClient'
+export { buildPersonProfileUrl, personIdSchema } from './model/personProfile'
 export {
   CREW_ROLE_LABEL_KEYS,
   TITLE_STATUS_LABEL_KEYS,
@@ -221,6 +222,8 @@ export { CastList } from './ui/detail/CastList'
 export type { CastListProps } from './ui/detail/CastList'
 export { CrewList } from './ui/detail/CrewList'
 export type { CrewListProps } from './ui/detail/CrewList'
+export { PersonProfileLink } from './ui/detail/PersonProfileLink'
+export type { PersonProfileLinkProps } from './ui/detail/PersonProfileLink'
 export { RelatedTitles } from './ui/detail/RelatedTitles'
 export type { RelatedTitlesProps } from './ui/detail/RelatedTitles'
 export { PosterFallback } from './ui/PosterFallback'
@@ -281,7 +284,6 @@ export {
 } from './api/availabilityQueries'
 export {
   TRAILER_MAX_INVENTORY,
-  TRAILER_MAX_VISIBLE,
   TRAILER_TYPE_ORDER,
   TRAILER_TYPE_RANK,
   availableTrailersDataSchema,

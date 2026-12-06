@@ -75,7 +75,6 @@ describe('TitleDetailPage unsupported stored region', () => {
       { initialEntries: [`/browse/movies/title/${MOVIE_ID}`] }
     )
 
-    expect(await screen.findByText('Availability in France (FR)')).toBeInTheDocument()
     expect(await screen.findByText('Region not supported')).toBeInTheDocument()
     await waitFor(() =>
       expect(fetchAvailability).toHaveBeenCalledWith({
@@ -90,7 +89,7 @@ describe('TitleDetailPage unsupported stored region', () => {
     expect(selector).toHaveValue('')
     await user.selectOptions(selector, 'CO')
 
-    expect(await screen.findByText('CO provider')).toBeInTheDocument()
+    expect(await screen.findByRole('img', { name: 'CO provider' })).toBeInTheDocument()
     expect(screen.queryByText('Region not supported')).toBeNull()
 
     window.localStorage.clear()

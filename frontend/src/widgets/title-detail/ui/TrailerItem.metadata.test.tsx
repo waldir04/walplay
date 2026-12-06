@@ -18,7 +18,7 @@ describe('TrailerItem metadata', () => {
     expect(screen.getByText('Language: English')).toBeInTheDocument()
     expect(screen.getByText('Published Jan 15, 2026')).toBeInTheDocument()
     expect(screen.getByText('Plays inside Walplay')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Play Official Trailer' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Play Official Trailer/ })).toBeInTheDocument()
   })
 
   it('states the external playback mode without merging it with the play action', async () => {
@@ -44,9 +44,9 @@ describe('TrailerItem metadata', () => {
       <TrailerItem video={trailerVideo()} selected playing onSelect={vi.fn()} />
     )
 
-    expect(screen.getByText('Selected')).toBeInTheDocument()
+    expect(screen.queryByText('Selected')).toBeNull()
     expect(screen.getByText('Playing in the player')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Play Official Trailer' })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: /Play Official Trailer/ })).toHaveAttribute(
       'aria-pressed',
       'true'
     )

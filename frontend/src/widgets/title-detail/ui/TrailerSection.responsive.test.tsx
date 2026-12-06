@@ -33,6 +33,37 @@ describe('TrailerSection responsive layout', () => {
     expect(container.querySelectorAll('[class*="w-["]')).toHaveLength(0)
   })
 
+  it('keeps the complete video inventory inside the contained carousel at every width', async () => {
+    const manyVideos = Array.from({ length: 24 }, (_, index) =>
+      trailerVideo({
+        id: `youtube:video${String(index).padStart(7, '0')}`,
+        videoId: `video${String(index).padStart(7, '0')}`,
+        title: `Video ${index + 1}`,
+        type: 'clip',
+      })
+    )
+
+    for (const width of [360, 768, 1024, 1440]) {
+      stubMeasuredWidth(width)
+      const { unmount, container } = await renderWithVideos(manyVideos)
+
+      const list = screen.getByRole('list', { name: 'Available videos' })
+      expect(list.querySelectorAll(':scope > li')).toHaveLength(24)
+      expect(list.className).toContain('w-max')
+      expect(list.className).toContain('min-w-full')
+      expect(list.parentElement?.className).toContain('overflow-x-auto')
+      const cards = container.querySelectorAll('li.w-64')
+      expect(cards).toHaveLength(24)
+      for (const card of cards) {
+        expect(card.className).toContain('shrink-0')
+      }
+      expect(
+        screen.queryByRole('button', { name: /Show more videos|Show fewer videos/ })
+      ).toBeNull()
+      unmount()
+    }
+  })
+
   it('falls back to the external destination at 360 px', async () => {
     stubMeasuredWidth(300)
     await renderWithVideos()
@@ -71,7 +102,8 @@ describe('TrailerSection responsive layout', () => {
     await renderWithVideos()
 
     const external = screen.getAllByRole('link', { name: /Watch on YouTube/ })[0]!
-    expect(external.className).toContain('max-w-full')
-    expect(external.className).toContain('break-words')
+    expect(external.className).toContain('h-11')
+    expect(external.className).toContain('w-11')
+    expect(external.className).toContain('rounded-full')
   })
 })
