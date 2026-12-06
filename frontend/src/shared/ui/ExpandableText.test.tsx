@@ -1,4 +1,5 @@
 import userEvent from '@testing-library/user-event'
+import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { ExpandableText } from './ExpandableText'
@@ -20,8 +21,8 @@ describe('ExpandableText', () => {
     expect(container.querySelector('button')).toBeNull()
   })
 
-  it('keeps the complete text in the DOM and clamps it visually', async () => {
-    const { container } = await renderWithProviders(
+  it('renders only the preview text plus ellipsis while collapsed', async () => {
+    const { container, getByRole } = await renderWithProviders(
       <ExpandableText
         text={longText}
         previewCodePoints={100}
@@ -30,8 +31,22 @@ describe('ExpandableText', () => {
       />
     )
     const paragraph = container.querySelector('p')
-    expect(paragraph?.textContent).toBe(longText)
-    expect(paragraph?.className).toContain('line-clamp-6')
+    expect(paragraph?.textContent).toContain('…')
+    expect(paragraph?.textContent).not.toBe(longText)
+    expect(getByRole('button', { name: 'Show more' })).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('renders the complete text only while expanded', async () => {
+    const { container } = await renderWithProviders(
+      <ExpandableText
+        text={longText}
+        previewCodePoints={100}
+        showMoreLabel="Show more"
+        showLessLabel="Show less"
+      />
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Show more' }))
+    expect(container.querySelector('p')?.textContent).toBe(longText)
   })
 
   it('toggles aria-expanded and localized labels from the keyboard', async () => {

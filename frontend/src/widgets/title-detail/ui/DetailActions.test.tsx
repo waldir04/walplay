@@ -38,12 +38,12 @@ describe('DetailActions', () => {
       <DetailActions
         detail={movieDetail()}
         capabilities={{ trailer: true, availability: false, personalLists: false }}
-        trailerEntry={{ headingId: 'trailer-heading' }}
+        trailerEntry={{ targetId: 'videos' }}
       />
     )
     const link = screen.getByRole('link', { name: 'Watch trailer' })
-    expect(link).toHaveAttribute('href', '#trailer-heading')
-    expect(screen.getByRole('heading', { level: 2, name: 'Actions' })).toBeInTheDocument()
+    expect(link).toHaveAttribute('href', '#videos')
+    expect(screen.queryByRole('heading', { level: 2, name: 'Actions' })).toBeNull()
     expect(document.querySelector('iframe')).toBeNull()
     expect(document.querySelector('video')).toBeNull()
   })
@@ -53,7 +53,7 @@ describe('DetailActions', () => {
       <DetailActions
         detail={movieDetail()}
         capabilities={{ trailer: true, availability: false, personalLists: true }}
-        trailerEntry={{ headingId: 'trailer-heading' }}
+        trailerEntry={{ targetId: 'videos' }}
       />
     )
     expect(document.body.textContent).not.toMatch(/coming soon|availability/i)

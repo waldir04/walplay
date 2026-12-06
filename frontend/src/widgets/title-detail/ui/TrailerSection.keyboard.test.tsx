@@ -80,12 +80,12 @@ describe('TrailerSection keyboard and focus', () => {
     }
   })
 
-  it('keeps the section heading reachable as a fragment target', async () => {
+  it('keeps the section target reachable as a fragment target', async () => {
     stubMeasuredWidth(800)
     await renderAvailable()
 
-    const heading = screen.getByRole('heading', { level: 2, name: 'Trailer' })
-    heading.focus()
-    expect(document.activeElement).toBe(heading)
+    const section = screen.getByRole('region', { name: 'Videos' })
+    section.focus()
+    expect(document.activeElement).toBe(section)
   })
 })

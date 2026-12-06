@@ -450,6 +450,7 @@ export const TitleDetailPage = ({ capabilities }: TitleDetailPageProps = {}) => 
           onRetry: retryTrailers,
           retrying: trailerQuery.isFetching,
         }}
+        artwork={detail.backdrop ?? detail.poster}
       />
     ) : undefined
   const showTrailerEntry =

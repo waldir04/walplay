@@ -125,6 +125,22 @@ describe('SaveToListControls watchlist', () => {
     )
   })
 
+  it('can hide the per-control storage notice without changing behavior', async () => {
+    const store = createSavedLibraryStore({ storage: createStorage(), now: () => SAVED_AT })
+    await renderWithProviders(
+      <SaveToListControls
+        collection="watchlist"
+        title="Fight Club"
+        snapshot={savedSnapshot()}
+        store={store}
+        showStorageNotice={false}
+      />
+    )
+
+    expect(screen.queryByText('Saved titles stay on this device only.')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Add Fight Club to watchlist' })).toBeInTheDocument()
+  })
+
   it('is operable from the keyboard', async () => {
     const user = userEvent.setup()
     const store = createSavedLibraryStore({ storage: createStorage(), now: () => SAVED_AT })

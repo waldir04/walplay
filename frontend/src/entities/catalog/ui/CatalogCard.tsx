@@ -13,9 +13,15 @@ export interface CatalogCardProps {
   readonly item: CatalogItem
   readonly from?: string
   readonly showRating?: boolean
+  readonly wrapTitle?: boolean
 }
 
-export const CatalogCard = ({ item, from, showRating = true }: CatalogCardProps) => {
+export const CatalogCard = ({
+  item,
+  from,
+  showRating = true,
+  wrapTitle = false,
+}: CatalogCardProps) => {
   const { t, i18n } = useTranslation()
   const [imageFailed, setImageFailed] = useState(false)
   const language = isInterfaceLanguage(i18n.language) ? i18n.language : 'en'
@@ -63,7 +69,13 @@ export const CatalogCard = ({ item, from, showRating = true }: CatalogCardProps)
           )}
         </span>
         <span className="flex flex-col gap-1">
-          <span className="line-clamp-2 text-body font-semibold text-text group-hover:text-primary">
+          <span
+            className={
+              wrapTitle
+                ? 'break-words text-body font-semibold text-text group-hover:text-primary'
+                : 'line-clamp-2 text-body font-semibold text-text group-hover:text-primary'
+            }
+          >
             {item.title}
           </span>
           <span className="text-caption text-text-muted">{mediaTypeLabel}</span>

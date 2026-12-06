@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -69,7 +69,9 @@ describe('TitleDetailPage related titles', () => {
     vi.mocked(fetchCollection).mockResolvedValue(collectionEnvelope([]))
     renderApp([moviePath])
     await screen.findByRole('heading', { level: 1, name: 'Fight Club' })
-    expect(screen.queryByRole('heading', { name: 'Similar titles' })).toBeNull()
+    await waitFor(() =>
+      expect(screen.queryByRole('heading', { name: 'Similar titles' })).toBeNull()
+    )
     expect(screen.queryByRole('heading', { name: 'Collection' })).toBeNull()
   })
 

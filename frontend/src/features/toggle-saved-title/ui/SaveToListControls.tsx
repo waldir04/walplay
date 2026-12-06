@@ -11,6 +11,7 @@ export interface SaveToListControlsProps {
   readonly title: string
   readonly snapshot: SavedSnapshotInput
   readonly store?: SavedLibraryStore
+  readonly showStorageNotice?: boolean
 }
 
 export const SaveToListControls = ({
@@ -18,6 +19,7 @@ export const SaveToListControls = ({
   title,
   snapshot,
   store,
+  showStorageNotice = true,
 }: SaveToListControlsProps) => {
   const { t } = useTranslation()
   const controls = useSavedTitleControls({
@@ -42,7 +44,9 @@ export const SaveToListControls = ({
       >
         {t(visibleKey)}
       </Button>
-      <p className="text-caption text-text-muted">{t('saved.storageNotice.hint')}</p>
+      {showStorageNotice ? (
+        <p className="text-caption text-text-muted">{t('saved.storageNotice.hint')}</p>
+      ) : null}
       <LiveRegion message={controls.announcement} />
     </div>
   )

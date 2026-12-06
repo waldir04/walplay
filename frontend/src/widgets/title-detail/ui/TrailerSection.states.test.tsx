@@ -28,7 +28,7 @@ describe('TrailerSection states', () => {
       />
     )
 
-    expect(screen.getByRole('heading', { level: 2, name: 'Trailer' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'Videos' })).toBeInTheDocument()
     expect(screen.getByText('No trailer information available')).toBeInTheDocument()
     expect(
       screen.getByText('There is no promotional video information for this title right now.')

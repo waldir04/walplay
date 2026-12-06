@@ -10,6 +10,9 @@ export interface ExpandableTextProps {
   readonly className?: string
 }
 
+const truncateToCodePoints = (text: string, limit: number): string =>
+  `${Array.from(text).slice(0, limit).join('')}…`
+
 export const ExpandableText = ({
   text,
   previewCodePoints,
@@ -19,18 +22,15 @@ export const ExpandableText = ({
 }: ExpandableTextProps) => {
   const [expanded, setExpanded] = useState(false)
   const textId = useId()
-  const exceedsPreview = Array.from(text).length > previewCodePoints
+  const codePoints = Array.from(text)
+  const exceedsPreview = codePoints.length > previewCodePoints
+  const visibleText =
+    expanded || !exceedsPreview ? text : truncateToCodePoints(text, previewCodePoints)
 
   return (
-    <div className={cn('flex flex-col items-start gap-2', className)}>
-      <p
-        id={textId}
-        className={cn(
-          'max-w-prose whitespace-pre-line text-body text-text-muted',
-          exceedsPreview && !expanded ? 'line-clamp-6' : undefined
-        )}
-      >
-        {text}
+    <div className={cn('flex min-w-0 flex-col items-start gap-2', className)}>
+      <p id={textId} className="max-w-prose whitespace-pre-line text-body text-text-muted">
+        {visibleText}
       </p>
       {exceedsPreview ? (
         <button

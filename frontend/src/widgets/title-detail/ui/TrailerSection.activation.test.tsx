@@ -32,7 +32,7 @@ describe('TrailerSection activation', () => {
       <TrailerSection state={{ status: 'loading', onRetry: vi.fn() }} />
     )
 
-    const section = screen.getByRole('region', { name: 'Trailer' })
+    const section = screen.getByRole('region', { name: 'Videos' })
     expect(section).toHaveAttribute('aria-busy', 'true')
     expect(screen.getByText('Loading trailer information')).toHaveClass('sr-only')
     expect(container.querySelectorAll('[aria-hidden="true"]').length).toBeGreaterThan(0)
@@ -122,13 +122,17 @@ describe('TrailerSection activation', () => {
     expect(screen.getByText('The player cannot be shown at this width')).toBeInTheDocument()
   })
 
-  it('renders the section heading as a focusable region target', async () => {
+  it('renders the section as a focusable target with a stable heading id', async () => {
     stubMeasuredWidth(800)
     await renderReady()
 
-    const heading = screen.getByRole('heading', { level: 2, name: 'Trailer' })
-    expect(heading).toHaveAttribute('id', 'trailer-heading')
-    expect(heading).toHaveAttribute('tabindex', '-1')
+    const section = screen.getByRole('region', { name: 'Videos' })
+    expect(section).toHaveAttribute('id', 'videos')
+    expect(section).toHaveAttribute('tabindex', '-1')
+    expect(screen.getByRole('heading', { level: 2, name: 'Videos' })).toHaveAttribute(
+      'id',
+      'videos-heading'
+    )
   })
 
   it('keeps the list accessible while a player is active', async () => {

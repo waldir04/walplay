@@ -24,6 +24,10 @@ export interface SeasonEpisodesSectionProps {
   readonly busy: boolean
 }
 
+const SECTION_ID = 'seasons'
+const HEADING_ID = 'seasons-heading'
+const EPISODES_HEADING_ID = 'episodes-heading'
+
 export const SeasonEpisodesSection = ({
   seasons,
   selectedSeason,
@@ -35,8 +39,13 @@ export const SeasonEpisodesSection = ({
   const { t } = useTranslation()
 
   return (
-    <section aria-labelledby="detail-seasons-heading" className="flex flex-col gap-3">
-      <h2 id="detail-seasons-heading" className="text-title text-text">
+    <section
+      id={SECTION_ID}
+      tabIndex={-1}
+      aria-labelledby={HEADING_ID}
+      className="detail-section-target flex flex-col gap-3"
+    >
+      <h2 id={HEADING_ID} className="text-title text-text">
         {t('detail.sections.seasons')}
       </h2>
       <SeasonSelector
@@ -46,14 +55,14 @@ export const SeasonEpisodesSection = ({
       />
       <LiveRegion message={announcement} />
 
-      <section
-        aria-labelledby="detail-episodes-heading"
+      <div
+        aria-labelledby={EPISODES_HEADING_ID}
         aria-busy={busy}
         className="mt-stack flex flex-col gap-3"
       >
-        <h2 id="detail-episodes-heading" className="text-title text-text">
+        <h3 id={EPISODES_HEADING_ID} className="text-body font-semibold text-text">
           {t('detail.sections.episodes')}
-        </h2>
+        </h3>
 
         {season.status === 'loading' ? (
           <div className="flex flex-col gap-2">
@@ -83,7 +92,7 @@ export const SeasonEpisodesSection = ({
         ) : null}
 
         {season.data === undefined ? null : <EpisodeList episodes={season.data.episodes} />}
-      </section>
+      </div>
     </section>
   )
 }

@@ -80,7 +80,8 @@ describe('TitleDetailPage responsive contracts', () => {
     await screen.findByRole('heading', { level: 1, name: 'Dark' })
     expect(screen.getAllByRole('button', { name: /^Season \d+$/ })).toHaveLength(40)
     const seasonList = screen.getByRole('list', { name: 'Select season' })
-    expect(seasonList.className).toContain('flex-wrap')
+    expect(seasonList.className).toContain('flex-nowrap')
+    expect(seasonList.parentElement?.className).toContain('overflow-x-auto')
     expect(seasonList.className).not.toContain('overflow-hidden')
     void container
   })

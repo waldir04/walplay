@@ -13,14 +13,38 @@ import {
 } from '../../model/detailFormatting'
 import { resolveInterfaceLanguage, toLocaleCode } from '../../model/catalogLanguage'
 
+export type DetailFactsGroup = 'core' | 'extended' | 'all'
+
 export interface DetailFactsProps {
   readonly detail: TitleDetail
+  readonly group?: DetailFactsGroup
 }
 
-export const DetailFacts = ({ detail }: DetailFactsProps) => {
+export const hasCoreFacts = (detail: TitleDetail): boolean =>
+  detail.releaseDate !== undefined ||
+  detail.releaseYear !== undefined ||
+  detail.runtime !== undefined ||
+  detail.episodeRuntime !== undefined ||
+  detail.rating !== undefined ||
+  detail.genres.length > 0
+
+export const hasExtendedFacts = (detail: TitleDetail): boolean => {
+  const tvSummary = detail.tvSummary
+  return (
+    detail.status !== undefined ||
+    tvSummary?.seasonsCount !== undefined ||
+    tvSummary?.episodesCount !== undefined ||
+    tvSummary?.latestAirDate !== undefined ||
+    (tvSummary?.networks !== undefined && tvSummary.networks.length > 0)
+  )
+}
+
+export const DetailFacts = ({ detail, group = 'all' }: DetailFactsProps) => {
   const { t, i18n } = useTranslation()
   const locale = toLocaleCode(resolveInterfaceLanguage(i18n.language))
   const translate = (key: string, options?: Record<string, unknown>) => t(key, options)
+  const showCore = group === 'all' || group === 'core'
+  const showExtended = group === 'all' || group === 'extended'
 
   const dateLabel =
     detail.mediaType === 'movie' ? t('detail.facts.releaseDate') : t('detail.facts.firstAirDate')
@@ -39,14 +63,14 @@ export const DetailFacts = ({ detail }: DetailFactsProps) => {
 
   return (
     <dl className="grid grid-cols-1 gap-x-6 gap-y-2 text-body sm:grid-cols-2">
-      {dateValue === undefined ? null : (
+      {!showCore || dateValue === undefined ? null : (
         <div>
           <dt className="text-caption text-text-muted">{dateLabel}</dt>
           <dd className="text-text">{dateValue}</dd>
         </div>
       )}
 
-      {detail.genres.length === 0 ? null : (
+      {!showCore || detail.genres.length === 0 ? null : (
         <div>
           <dt className="text-caption text-text-muted">{t('detail.facts.genres')}</dt>
           <dd>
@@ -64,21 +88,21 @@ export const DetailFacts = ({ detail }: DetailFactsProps) => {
         </div>
       )}
 
-      {runtimeValue === undefined ? null : (
+      {!showCore || runtimeValue === undefined ? null : (
         <div>
           <dt className="text-caption text-text-muted">{t('detail.facts.runtime')}</dt>
           <dd className="text-text tabular-nums">{runtimeValue}</dd>
         </div>
       )}
 
-      {episodeRuntimeValue === undefined ? null : (
+      {!showCore || episodeRuntimeValue === undefined ? null : (
         <div>
           <dt className="text-caption text-text-muted">{t('detail.facts.episodeRuntime')}</dt>
           <dd className="text-text tabular-nums">{episodeRuntimeValue}</dd>
         </div>
       )}
 
-      {detail.rating === undefined ? null : (
+      {!showCore || detail.rating === undefined ? null : (
         <div>
           <dt className="text-caption text-text-muted">{t('detail.rating.label')}</dt>
           <dd className="flex flex-wrap items-baseline gap-2 text-text">
@@ -95,28 +119,28 @@ export const DetailFacts = ({ detail }: DetailFactsProps) => {
         </div>
       )}
 
-      {statusLabel === undefined ? null : (
+      {!showExtended || statusLabel === undefined ? null : (
         <div>
           <dt className="text-caption text-text-muted">{t('detail.facts.status')}</dt>
           <dd className="text-text">{statusLabel}</dd>
         </div>
       )}
 
-      {tvSummary?.seasonsCount === undefined ? null : (
+      {!showExtended || tvSummary?.seasonsCount === undefined ? null : (
         <div>
           <dt className="text-caption text-text-muted">{t('detail.facts.seasonsReported')}</dt>
           <dd className="text-text tabular-nums">{tvSummary.seasonsCount}</dd>
         </div>
       )}
 
-      {tvSummary?.episodesCount === undefined ? null : (
+      {!showExtended || tvSummary?.episodesCount === undefined ? null : (
         <div>
           <dt className="text-caption text-text-muted">{t('detail.facts.episodesReported')}</dt>
           <dd className="text-text tabular-nums">{tvSummary.episodesCount}</dd>
         </div>
       )}
 
-      {tvSummary?.latestAirDate === undefined ? null : (
+      {!showExtended || tvSummary?.latestAirDate === undefined ? null : (
         <div>
           <dt className="text-caption text-text-muted">{t('detail.facts.latestAirDate')}</dt>
           <dd className="text-text tabular-nums">
@@ -125,7 +149,9 @@ export const DetailFacts = ({ detail }: DetailFactsProps) => {
         </div>
       )}
 
-      {tvSummary?.networks === undefined || tvSummary.networks.length === 0 ? null : (
+      {!showExtended ||
+      tvSummary?.networks === undefined ||
+      tvSummary.networks.length === 0 ? null : (
         <div>
           <dt className="text-caption text-text-muted">{t('detail.facts.networks')}</dt>
           <dd className="text-text">{tvSummary.networks.join(' · ')}</dd>

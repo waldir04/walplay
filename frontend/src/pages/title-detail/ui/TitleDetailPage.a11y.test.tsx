@@ -12,6 +12,7 @@ import {
   seasonEnvelope,
   similarEnvelope,
   collectionEnvelope,
+  creditsEnvelope,
 } from '@/test/fixtures/detail'
 import { renderWithProviders } from '@/test/renderWithProviders'
 import { runAxe } from '@/test/axe'
@@ -54,6 +55,21 @@ describe('TitleDetailPage accessibility', () => {
     vi.mocked(fetchDetail).mockResolvedValue(detailEnvelope())
     const { container } = await renderMovie()
     await screen.findByRole('heading', { name: 'Fight Club' })
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    expect(document.getElementById('overview')).not.toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Synopsis' })).toBeNull()
+    expect(document.getElementById('synopsis')).toBeNull()
+    expect(screen.queryByRole('button', { name: /share|search|download/i })).toBeNull()
+    expect(await runAxe(container)).toHaveNoViolations()
+  })
+
+  it('has no violations when carousels are rendered', async () => {
+    vi.mocked(fetchDetail).mockResolvedValue(detailEnvelope())
+    vi.mocked(fetchCredits).mockResolvedValue(creditsEnvelope())
+    vi.mocked(fetchSimilar).mockResolvedValue(similarEnvelope())
+    vi.mocked(fetchCollection).mockResolvedValue(collectionEnvelope())
+    const { container } = await renderMovie()
+    await screen.findByRole('heading', { level: 2, name: 'Similar titles' })
     expect(await runAxe(container)).toHaveNoViolations()
   })
 
@@ -61,6 +77,7 @@ describe('TitleDetailPage accessibility', () => {
     vi.mocked(fetchDetail).mockResolvedValue(detailEnvelope(tvDetail()))
     const { container } = await renderTv()
     await screen.findByRole('heading', { name: 'Dark' })
+    expect(screen.getByRole('navigation', { name: 'Sections on this page' })).toBeInTheDocument()
     expect(await runAxe(container)).toHaveNoViolations()
   })
 

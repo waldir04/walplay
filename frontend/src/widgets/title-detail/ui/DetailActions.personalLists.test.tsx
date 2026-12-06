@@ -15,8 +15,9 @@ describe('DetailActions personal lists', () => {
       />
     )
 
-    expect(screen.getByRole('heading', { level: 2, name: 'Actions' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Add Fight Club to watchlist' })).toBeInTheDocument()
+    expect(screen.getAllByText('Saved titles stay on this device only.')).toHaveLength(1)
+    expect(screen.queryByRole('heading', { level: 2, name: 'Actions' })).toBeNull()
   })
 
   it('renders no personal control when the capability is disabled', async () => {

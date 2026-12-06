@@ -97,6 +97,21 @@ describe('TitleDetailPage states', () => {
     expect(screen.getByRole('navigation', { name: 'Primary navigation' })).toBeInTheDocument()
   })
 
+  it('renders no in-page navigation when only the Overview renders', async () => {
+    vi.mocked(fetchDetail).mockResolvedValue(detailEnvelope())
+    await renderWithProviders(
+      <TitleDetailPage
+        capabilities={{ trailer: false, availability: false, personalLists: false }}
+      />,
+      { initialEntries: [`/browse/movies/title/${MOVIE_ID}`] }
+    )
+    await screen.findByRole('heading', { level: 1, name: 'Fight Club' })
+    await waitFor(() =>
+      expect(screen.queryByRole('navigation', { name: 'Sections on this page' })).toBeNull()
+    )
+    expect(document.getElementById('overview')).not.toBeNull()
+  })
+
   it('keeps primary navigation in the not-found state', async () => {
     vi.mocked(fetchDetail).mockRejectedValue(new CatalogApiError('CATALOG_NOT_FOUND', 404))
     renderApp([`/browse/movies/title/${MOVIE_ID}`])

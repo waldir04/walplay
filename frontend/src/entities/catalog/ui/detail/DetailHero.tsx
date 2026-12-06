@@ -12,6 +12,7 @@ export interface DetailHeroProps {
   readonly mediaTypeLabel: string
   readonly originalTitleLabel: string
   readonly returnAction: ReactNode
+  readonly primaryDetails?: ReactNode | undefined
 }
 
 export const DetailHero = ({
@@ -19,6 +20,7 @@ export const DetailHero = ({
   mediaTypeLabel,
   originalTitleLabel,
   returnAction,
+  primaryDetails,
 }: DetailHeroProps) => {
   const [posterFailed, setPosterFailed] = useState(false)
   const [backdropFailed, setBackdropFailed] = useState(false)
@@ -60,6 +62,9 @@ export const DetailHero = ({
             </p>
           ) : null}
           <div className="mt-stack">{returnAction}</div>
+          {primaryDetails === undefined ? null : (
+            <div className="mt-stack flex flex-col gap-3">{primaryDetails}</div>
+          )}
         </div>
 
         <div className={cn('order-2 w-full max-w-48 shrink-0 md:max-w-56')}>
