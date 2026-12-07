@@ -11,6 +11,8 @@ import {
 } from '@/entities/saved-library'
 import type { CollectionId, SavedLibraryStore } from '@/entities/saved-library'
 import { PAGE_HEADING_ID } from '@/shared/lib/domIds'
+import { useBackToTopVisibility } from '@/shared/lib/useBackToTopVisibility'
+import { BackToTopButton } from '@/shared/ui'
 import { SavedCollectionSection } from '@/widgets/saved-collection'
 import type { SavedSectionStatus } from '@/widgets/saved-collection'
 
@@ -53,6 +55,7 @@ export const SavedPage = ({ store = getSavedLibraryStore() }: SavedPageProps = {
     count: SAVED_BATCH_SIZE,
   })
   const visibleCount = batch.collection === collection ? batch.count : SAVED_BATCH_SIZE
+  const backToTopVisible = useBackToTopVisibility()
 
   useEffect(() => {
     document.getElementById(PAGE_HEADING_ID)?.focus()
@@ -77,20 +80,27 @@ export const SavedPage = ({ store = getSavedLibraryStore() }: SavedPageProps = {
   })
 
   return (
-    <SavedCollectionSection
-      collection={collection}
-      status={sectionStatus(library.status)}
-      entries={entries}
-      totalCount={library.count}
-      visibleCount={visibleCount}
-      onShowMore={() => {
-        setBatch({
-          collection,
-          count: Math.min(visibleCount + SAVED_BATCH_SIZE, library.count),
-        })
-      }}
-      views={views}
-      store={store}
-    />
+    <>
+      <SavedCollectionSection
+        collection={collection}
+        status={sectionStatus(library.status)}
+        entries={entries}
+        totalCount={library.count}
+        visibleCount={visibleCount}
+        onShowMore={() => {
+          setBatch({
+            collection,
+            count: Math.min(visibleCount + SAVED_BATCH_SIZE, library.count),
+          })
+        }}
+        views={views}
+        store={store}
+      />
+      <BackToTopButton
+        visible={backToTopVisible}
+        labelKey="saved.actions.backToTop"
+        focusTargetId={PAGE_HEADING_ID}
+      />
+    </>
   )
 }

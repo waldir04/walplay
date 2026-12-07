@@ -69,7 +69,9 @@ describe('SavedPage catalog hydration', () => {
 
     expect(await screen.findByText('No longer available in the catalog.')).toBeInTheDocument()
     expect(screen.getByText('1 title')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Remove Fight Club' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Remove Fight Club from watchlist' })
+    ).toBeInTheDocument()
     expect(store.getSnapshot().counts.watchlist).toBe(1)
   })
 

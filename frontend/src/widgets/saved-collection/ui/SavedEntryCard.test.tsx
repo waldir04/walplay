@@ -10,7 +10,10 @@ import { SavedEntryCard } from './SavedEntryCard'
 
 const createStore = (favorites = false) => {
   let value: string | null = JSON.stringify(
-    savedEnvelope({ favorites: favorites ? [savedEntry()] : [] })
+    savedEnvelope({
+      watchlist: [savedEntry()],
+      favorites: favorites ? [savedEntry()] : [],
+    })
   )
   const storage: SavedStorage = {
     getItem: () => value,
@@ -50,7 +53,9 @@ describe('SavedEntryCard', () => {
       <SavedEntryCard entry={savedEntry()} collection="watchlist" store={createStore()} />
     )
 
-    expect(screen.getByRole('button', { name: 'Remove Fight Club' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('button', { name: 'Remove Fight Club from watchlist' })
+    ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Add Fight Club to favorites' })).toBeInTheDocument()
   })
 

@@ -4,6 +4,8 @@ import { useLocation } from 'react-router'
 import { CATEGORY_LABEL_KEYS, isInterfaceLanguage, parseCatalogPath } from '@/entities/catalog'
 import { MediaTypeSwitch } from '@/features/switch-catalog-media'
 import { PAGE_HEADING_ID } from '@/shared/lib/domIds'
+import { useBackToTopVisibility } from '@/shared/lib/useBackToTopVisibility'
+import { BackToTopButton } from '@/shared/ui'
 import { CatalogCategoryList } from '@/widgets/catalog-category-list'
 import { ProviderAttribution } from '@/widgets/provider-attribution'
 
@@ -12,6 +14,7 @@ export const CatalogCategoryPage = () => {
   const location = useLocation()
   const parsed = parseCatalogPath(location.pathname)
   const language = isInterfaceLanguage(i18n.language) ? i18n.language : 'en'
+  const backToTopVisible = useBackToTopVisibility()
 
   if (parsed.kind !== 'category') {
     return null
@@ -33,6 +36,12 @@ export const CatalogCategoryPage = () => {
       <CatalogCategoryList mediaType={mediaType} section={category} language={language} />
 
       <ProviderAttribution />
+
+      <BackToTopButton
+        visible={backToTopVisible}
+        labelKey="catalog.actions.backToTop"
+        focusTargetId={PAGE_HEADING_ID}
+      />
     </div>
   )
 }

@@ -1,7 +1,9 @@
-import { screen } from '@testing-library/react'
+import { act, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { movieItem, pageEnvelope } from '@/test/fixtures/catalog'
+import { installMatchMediaMock } from '@/test/matchMedia'
 import { renderWithProviders } from '@/test/renderWithProviders'
 
 import { CatalogCategoryPage } from './CatalogCategoryPage'
@@ -16,7 +18,14 @@ vi.mock('@/entities/catalog/api/catalogClient', () => ({
 
 const { fetchSectionPage } = await import('@/entities/catalog/api/catalogClient')
 
+const setViewport = (scrollY: number): void => {
+  Object.defineProperty(window, 'innerHeight', { configurable: true, value: 800 })
+  Object.defineProperty(window, 'scrollY', { configurable: true, value: scrollY })
+}
+
 beforeEach(() => {
+  setViewport(0)
+  installMatchMediaMock(false)
   vi.mocked(fetchSectionPage).mockReset()
   vi.mocked(fetchSectionPage).mockResolvedValue(
     pageEnvelope({ items: [movieItem()], section: 'popular' })
@@ -62,6 +71,51 @@ describe('CatalogCategoryPage', () => {
       language: 'en',
       page: 1,
     })
+  })
+
+  it('mounts exactly one back-to-top control at one viewport past the top', async () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
+    const user = userEvent.setup()
+    const historyLength = window.history.length
+    await renderWithProviders(<CatalogCategoryPage />, {
+      initialEntries: ['/browse/movies/popular'],
+    })
+    await screen.findByText('Fight Club')
+    expect(screen.queryByRole('button', { name: 'Back to top' })).toBeNull()
+
+    setViewport(799)
+    act(() => window.dispatchEvent(new Event('scroll')))
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 40))
+    })
+    expect(screen.queryByRole('button', { name: 'Back to top' })).toBeNull()
+
+    setViewport(800)
+    act(() => window.dispatchEvent(new Event('scroll')))
+    const controls = await screen.findAllByRole('button', { name: 'Back to top' })
+    expect(controls).toHaveLength(1)
+
+    await user.click(controls[0] as HTMLElement)
+
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' })
+    expect(document.activeElement).toBe(document.getElementById('page-heading'))
+    expect(window.history.length).toBe(historyLength)
+  })
+
+  it('uses an immediate scroll when reduced motion is preferred', async () => {
+    installMatchMediaMock(true)
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
+    const user = userEvent.setup()
+    await renderWithProviders(<CatalogCategoryPage />, {
+      initialEntries: ['/browse/movies/popular'],
+    })
+    await screen.findByText('Fight Club')
+
+    setViewport(900)
+    act(() => window.dispatchEvent(new Event('scroll')))
+    await user.click(await screen.findByRole('button', { name: 'Back to top' }))
+
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' })
   })
 
   it('renders the catalog not-found state for an unknown category address', async () => {

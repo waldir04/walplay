@@ -1,12 +1,11 @@
 import { useState } from 'react'
 import type { Ref } from 'react'
-import { useTranslation } from 'react-i18next'
 
 import type { CollectionId, SavedEntry, SavedLibraryStore } from '@/entities/saved-library'
-import { SAVED_ACTION_KEYS, snapshotFromEntry } from '@/entities/saved-library'
-import { Button, LiveRegion } from '@/shared/ui'
+import { snapshotFromEntry } from '@/entities/saved-library'
+import { LiveRegion } from '@/shared/ui'
 
-import { useSavedTitleControls } from '../model/useSavedTitleControls'
+import { SaveToListIconControl } from './SaveToListIconControl'
 
 export interface SavedEntryActionsProps {
   readonly collection: CollectionId
@@ -27,60 +26,35 @@ export const SavedEntryActions = ({
   removeButtonRef,
   showOther = true,
 }: SavedEntryActionsProps) => {
-  const { t } = useTranslation()
   const [localAnnouncement, setLocalAnnouncement] = useState('')
   const snapshot = snapshotFromEntry(entry)
   const otherCollection: CollectionId = collection === 'watchlist' ? 'favorites' : 'watchlist'
-  const otherKeys = SAVED_ACTION_KEYS[otherCollection]
 
   const announce = (message: string): void => {
     setLocalAnnouncement(message)
     onAnnounce?.(message)
   }
-
-  const current = useSavedTitleControls({
-    collection,
-    title: entry.title,
-    snapshot,
-    onAnnounce: announce,
-    ...(store === undefined ? {} : { store }),
-  })
-  const other = useSavedTitleControls({
-    collection: otherCollection,
-    title: entry.title,
-    snapshot,
-    onAnnounce: announce,
-    ...(store === undefined ? {} : { store }),
-  })
-
-  const otherVisibleKey = other.isSaved ? otherKeys.remove : otherKeys.add
-  const otherAccessibleKey = other.isSaved ? otherKeys.a11yRemove : otherKeys.a11yAdd
+  const sharedAnnounce = onAnnounce ?? announce
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <Button
-        ref={removeButtonRef}
-        variant="secondary"
-        aria-label={t('saved.actions.a11y.remove', { title: entry.title })}
-        aria-busy={current.pending}
-        disabled={current.pending}
-        onClick={() => {
-          onRemoveStart?.()
-          current.toggle()
-        }}
-      >
-        {t('saved.actions.remove')}
-      </Button>
+    <div className="flex items-center gap-2">
+      <SaveToListIconControl
+        collection={collection}
+        title={entry.title}
+        snapshot={snapshot}
+        onAnnounce={sharedAnnounce}
+        onBeforeToggle={onRemoveStart}
+        {...(store === undefined ? {} : { store })}
+        {...(removeButtonRef === undefined ? {} : { controlRef: removeButtonRef })}
+      />
       {showOther ? (
-        <Button
-          variant="ghost"
-          aria-label={t(otherAccessibleKey, { title: entry.title })}
-          aria-busy={other.pending}
-          disabled={other.pending}
-          onClick={() => other.toggle()}
-        >
-          {t(otherVisibleKey)}
-        </Button>
+        <SaveToListIconControl
+          collection={otherCollection}
+          title={entry.title}
+          snapshot={snapshot}
+          onAnnounce={sharedAnnounce}
+          {...(store === undefined ? {} : { store })}
+        />
       ) : null}
       {onAnnounce === undefined ? <LiveRegion message={localAnnouncement} /> : null}
     </div>

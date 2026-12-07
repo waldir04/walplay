@@ -34,6 +34,8 @@ const createStore = (entries: readonly SavedEntry[]) => {
 }
 
 beforeEach(() => {
+  Object.defineProperty(window, 'innerHeight', { configurable: true, value: 800 })
+  Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 })
   vi.mocked(fetchItem).mockReset().mockRejectedValue(new CatalogApiError('CATALOG_TIMEOUT', 504))
 })
 
@@ -52,17 +54,26 @@ describe('SavedPage responsive contract', () => {
     expect(document.querySelectorAll('[class*="w-["]')).toHaveLength(0)
   })
 
-  it('keeps primary targets at 44 px and secondary targets at 24 px or more', async () => {
+  it('keeps membership and back-to-top targets at 44 px', async () => {
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: 800 })
     await renderWithProviders(<SavedPage store={createStore([savedEntry()])} />, {
       initialEntries: ['/saved/watchlist'],
     })
     await screen.findByRole('link', { name: 'Fight Club' })
 
-    const remove = screen.getByRole('button', { name: 'Remove Fight Club' })
-    expect(remove.className).toContain('min-h-11')
+    const remove = screen.getByRole('button', {
+      name: 'Remove Fight Club from watchlist',
+    })
+    expect(remove.className).toContain('h-11')
+    expect(remove.className).toContain('w-11')
 
     const other = screen.getByRole('button', { name: 'Add Fight Club to favorites' })
-    expect(other.className).toMatch(/min-h-(9|11)/)
+    expect(other.className).toContain('h-11')
+    expect(other.className).toContain('w-11')
+
+    const backToTop = screen.getByRole('button', { name: 'Back to top' })
+    expect(backToTop.className).toContain('h-11')
+    expect(backToTop.className).toContain('w-11')
 
     const navLink = screen.getByRole('link', { name: 'Watchlist' })
     expect(navLink.className).toContain('min-h-11')

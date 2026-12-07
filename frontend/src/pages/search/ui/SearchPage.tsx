@@ -10,7 +10,8 @@ import {
 import { SearchForm, useSearchInput } from '@/features/search-query'
 import { SEARCH_MAX_QUERY_LENGTH, SEARCH_MIN_QUERY_LENGTH } from '@/shared/config/constants'
 import { PAGE_HEADING_ID } from '@/shared/lib/domIds'
-import { LiveRegion } from '@/shared/ui'
+import { useBackToTopVisibility } from '@/shared/lib/useBackToTopVisibility'
+import { BackToTopButton, LiveRegion } from '@/shared/ui'
 import { ProviderAttribution } from '@/widgets/provider-attribution'
 import { SearchResults } from '@/widgets/search-results'
 
@@ -21,6 +22,7 @@ export const SearchPage = () => {
   const activeQuery = parseSearchQueryAddress(location.search)
   const hasQueryParameter = hasSearchQueryParameter(location.search)
   const controller = useSearchInput({ activeQuery, language })
+  const backToTopVisible = useBackToTopVisibility()
 
   const guidanceMessage =
     hasQueryParameter && activeQuery.validity === 'too-short'
@@ -54,14 +56,21 @@ export const SearchPage = () => {
           ) : null}
         </div>
       ) : (
-        <SearchResults
-          query={activeQuery}
-          language={language}
-          isSettling={controller.isSettling}
-          onEditQuery={() => controller.inputRef.current?.focus()}
-          onClearQuery={controller.clear}
-          attribution={<ProviderAttribution />}
-        />
+        <>
+          <SearchResults
+            query={activeQuery}
+            language={language}
+            isSettling={controller.isSettling}
+            onEditQuery={() => controller.inputRef.current?.focus()}
+            onClearQuery={controller.clear}
+            attribution={<ProviderAttribution />}
+          />
+          <BackToTopButton
+            visible={backToTopVisible}
+            labelKey="search.actions.backToTop"
+            focusTargetId={PAGE_HEADING_ID}
+          />
+        </>
       )}
     </div>
   )

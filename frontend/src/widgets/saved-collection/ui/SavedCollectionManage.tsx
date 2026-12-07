@@ -42,31 +42,47 @@ export const SavedCollectionManage = ({ collection, store }: SavedCollectionMana
         {t('saved.manage.title')}
       </h2>
       <p className="max-w-prose text-caption text-text-muted">{t('saved.manage.description')}</p>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row">
         {pending === 'collection' ? (
           <>
-            <Button variant="primary" onClick={confirm}>
+            <Button variant="primary" className="w-full sm:w-auto" onClick={confirm}>
               {t(SAVED_MANAGE_CONFIRM_KEY[collection])}
             </Button>
-            <Button variant="secondary" onClick={() => setPending(null)}>
+            <Button
+              variant="secondary"
+              className="w-full sm:w-auto"
+              onClick={() => setPending(null)}
+            >
               {t('saved.manage.cancel')}
             </Button>
           </>
         ) : pending === 'all' ? (
           <>
-            <Button variant="primary" onClick={confirm}>
+            <Button variant="primary" className="w-full sm:w-auto" onClick={confirm}>
               {t('saved.manage.confirmDeleteAll')}
             </Button>
-            <Button variant="secondary" onClick={() => setPending(null)}>
+            <Button
+              variant="secondary"
+              className="w-full sm:w-auto"
+              onClick={() => setPending(null)}
+            >
               {t('saved.manage.cancel')}
             </Button>
           </>
         ) : (
           <>
-            <Button variant="secondary" onClick={() => setPending('collection')}>
+            <Button
+              variant="secondary"
+              className="w-full sm:w-auto"
+              onClick={() => setPending('collection')}
+            >
               {t(SAVED_MANAGE_DELETE_KEY[collection])}
             </Button>
-            <Button variant="secondary" onClick={() => setPending('all')}>
+            <Button
+              variant="secondary"
+              className="w-full sm:w-auto"
+              onClick={() => setPending('all')}
+            >
               {t('saved.manage.deleteAll')}
             </Button>
           </>

@@ -12,7 +12,7 @@ const LONG_TITLE =
   '千と千尋の神隠しと非常に長いタイトルのテスト — A Very Long Title That Must Remain Fully Available'
 
 const createStore = () => {
-  let value: string | null = JSON.stringify(savedEnvelope())
+  let value: string | null = JSON.stringify(savedEnvelope({ watchlist: [savedEntry()] }))
   const storage: SavedStorage = {
     getItem: () => value,
     setItem: (_key, next) => {
@@ -40,6 +40,8 @@ describe('SavedEntryCard long titles', () => {
     expect(link.className).not.toContain('truncate')
     expect(link.parentElement?.className).toContain('break-words')
 
-    expect(screen.getByRole('button', { name: `Remove ${LONG_TITLE}` })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('button', { name: `Remove ${LONG_TITLE} from watchlist` })
+    ).toBeInTheDocument()
   })
 })

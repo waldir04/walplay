@@ -1,3 +1,4 @@
+import type { Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { CollectionId, SavedLibraryStore, SavedSnapshotInput } from '@/entities/saved-library'
@@ -12,6 +13,12 @@ export interface SaveToListIconControlProps {
   readonly snapshot: SavedSnapshotInput
   readonly store?: SavedLibraryStore
   readonly className?: string
+  /** Optional owner of announcements; suppresses the local live region when set. */
+  readonly onAnnounce?: (message: string) => void
+  /** Optional ref to the underlying button, merged with the tooltip anchor. */
+  readonly controlRef?: Ref<HTMLButtonElement>
+  /** Invoked before the toggle so the owner can record focus bookkeeping. */
+  readonly onBeforeToggle?: () => void
 }
 
 /**
@@ -24,6 +31,9 @@ export const SaveToListIconControl = ({
   snapshot,
   store,
   className,
+  onAnnounce,
+  controlRef,
+  onBeforeToggle,
 }: SaveToListIconControlProps) => {
   const { t } = useTranslation()
   const controls = useSavedTitleControls({
@@ -31,6 +41,7 @@ export const SaveToListIconControl = ({
     title,
     snapshot,
     ...(store === undefined ? {} : { store }),
+    ...(onAnnounce === undefined ? {} : { onAnnounce }),
   })
   const actionKeys = SAVED_ACTION_KEYS[collection]
   const visibleKey = controls.isSaved ? actionKeys.remove : actionKeys.add
@@ -51,10 +62,14 @@ export const SaveToListIconControl = ({
         }
         pressed={controls.isSaved}
         busy={controls.pending}
-        onClick={controls.toggle}
+        onClick={() => {
+          onBeforeToggle?.()
+          controls.toggle()
+        }}
         className={className}
+        {...(controlRef === undefined ? {} : { buttonRef: controlRef })}
       />
-      <LiveRegion message={controls.announcement} />
+      {onAnnounce === undefined ? <LiveRegion message={controls.announcement} /> : null}
     </>
   )
 }
