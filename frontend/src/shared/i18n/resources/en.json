@@ -151,6 +151,7 @@
       }
     },
     "actions": {
+      "backToTop": "Back to top",
       "retry": "Try again",
       "loadMore": "Load more",
       "editQuery": "Edit search",
@@ -558,17 +559,16 @@
       "unreadable": "This saved title can't be read."
     },
     "actions": {
+      "backToTop": "Back to top",
       "addToWatchlist": "Add to watchlist",
       "removeFromWatchlist": "Remove from watchlist",
       "addToFavorites": "Add to favorites",
       "removeFromFavorites": "Remove from favorites",
-      "remove": "Remove",
       "a11y": {
         "addToWatchlist": "Add {{title}} to watchlist",
         "removeFromWatchlist": "Remove {{title}} from watchlist",
         "addToFavorites": "Add {{title}} to favorites",
-        "removeFromFavorites": "Remove {{title}} from favorites",
-        "remove": "Remove {{title}}"
+        "removeFromFavorites": "Remove {{title}} from favorites"
       }
     },
     "feedback": {

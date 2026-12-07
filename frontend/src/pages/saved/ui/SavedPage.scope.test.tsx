@@ -74,6 +74,18 @@ describe('SavedPage scope guard', () => {
     expect(screen.queryByRole('button', { name: /share|play|subscribe|notify/i })).toBeNull()
   })
 
+  it('scopes membership controls to the saved entry list and keeps collection copy', async () => {
+    await renderWithProviders(<SavedPage store={createStore()} />, {
+      initialEntries: ['/saved/watchlist'],
+    })
+    await screen.findByRole('link', { name: 'Fight Club' })
+
+    expect(screen.getAllByRole('button', { name: /^(?:Add|Remove) Fight Club/ })).toHaveLength(2)
+    expect(screen.getByRole('navigation', { name: 'Saved collections' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Watchlist' })).toBeInTheDocument()
+    expect(document.body.textContent).not.toMatch(/saved\.actions/)
+  })
+
   it('does not add save controls to catalog cards', async () => {
     await renderWithProviders(<CatalogCard item={movieItem()} />)
 

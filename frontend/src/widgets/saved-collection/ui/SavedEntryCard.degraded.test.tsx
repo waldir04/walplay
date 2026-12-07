@@ -48,7 +48,9 @@ describe('SavedEntryCard degraded states', () => {
     const { store } = await renderCard({ entry, state: 'not-in-catalog' })
 
     expect(screen.getByText('No longer available in the catalog.')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Remove Fight Club' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Remove Fight Club from watchlist' })
+    ).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Fight Club' })).toBeNull()
     expect(store.getSnapshot().counts.watchlist).toBe(1)
   })
@@ -58,7 +60,9 @@ describe('SavedEntryCard degraded states', () => {
     await renderCard({ entry, state: 'unreadable' })
 
     expect(screen.getByText("This saved title can't be read.")).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Remove Broken entry' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Remove Broken entry from watchlist' })
+    ).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /favorites/i })).toBeNull()
     expect(screen.queryByRole('link', { name: 'Broken entry' })).toBeNull()
   })

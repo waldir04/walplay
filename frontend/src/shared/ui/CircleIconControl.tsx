@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import { useCallback } from 'react'
+import type { ReactNode, Ref } from 'react'
 
 import { cn } from '@/shared/lib/cn'
 
@@ -19,6 +20,8 @@ export interface CircleIconButtonProps extends CircleIconControlBaseProps {
   readonly pressed?: boolean
   readonly busy?: boolean
   readonly disabled?: boolean
+  /** Optional consumer ref merged with the tooltip anchor ref. */
+  readonly buttonRef?: Ref<HTMLButtonElement>
 }
 
 export interface CircleIconLinkProps extends CircleIconControlBaseProps {
@@ -34,11 +37,29 @@ const baseClasses =
 
 const selectedClasses = 'border-primary bg-primary/10 text-primary'
 
+const assignRef = <T,>(ref: Ref<T> | undefined, value: T | null): void => {
+  if (typeof ref === 'function') {
+    ref(value)
+    return
+  }
+  if (ref !== undefined && ref !== null) {
+    ref.current = value
+  }
+}
+
 export const CircleIconControl = (props: CircleIconControlProps) => {
   const { open, id, text, triggerProps, setAnchorRef, anchorElement } = useTooltip({
     text: props.tooltip,
   })
   const classes = cn(baseClasses, props.selected === true && selectedClasses, props.className)
+  const buttonRef = props.as === 'button' ? props.buttonRef : undefined
+  const setMergedAnchorRef = useCallback(
+    (element: HTMLButtonElement | null) => {
+      setAnchorRef(element)
+      assignRef(buttonRef, element)
+    },
+    [buttonRef, setAnchorRef]
+  )
 
   const tooltip = <Tooltip id={id} text={text} open={open} anchor={anchorElement} />
 
@@ -47,7 +68,7 @@ export const CircleIconControl = (props: CircleIconControlProps) => {
     return (
       <span className="relative inline-flex">
         <button
-          ref={setAnchorRef}
+          ref={setMergedAnchorRef}
           type="button"
           aria-label={props.label}
           aria-pressed={props.pressed}

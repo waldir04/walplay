@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -19,7 +19,13 @@ vi.mock('@/entities/catalog/api/catalogClient', () => ({
 
 const { fetchItem } = await import('@/entities/catalog/api/catalogClient')
 
+const setViewport = (scrollY: number): void => {
+  Object.defineProperty(window, 'innerHeight', { configurable: true, value: 800 })
+  Object.defineProperty(window, 'scrollY', { configurable: true, value: scrollY })
+}
+
 beforeEach(() => {
+  setViewport(0)
   vi.mocked(fetchItem).mockReset().mockRejectedValue(new Error('catalog unavailable in test'))
 })
 
@@ -96,11 +102,33 @@ describe('SavedPage', () => {
     await renderPage(createStore([savedEntry()]))
     await screen.findByRole('link', { name: 'Fight Club' })
 
-    await user.click(screen.getByRole('button', { name: 'Remove Fight Club' }))
+    await user.click(screen.getByRole('button', { name: 'Remove Fight Club from watchlist' }))
 
     expect(
       await screen.findByRole('heading', { level: 2, name: 'Your watchlist is empty' })
     ).toBeInTheDocument()
+  })
+
+  it('mounts one back-to-top control past one viewport and returns to the top', async () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
+    const user = userEvent.setup()
+    const historyLength = window.history.length
+    await renderPage(createStore([savedEntry()]))
+    await screen.findByRole('link', { name: 'Fight Club' })
+    expect(screen.queryByRole('button', { name: 'Back to top' })).toBeNull()
+
+    setViewport(800)
+    act(() => window.dispatchEvent(new Event('scroll')))
+    const controls = await screen.findAllByRole('button', { name: 'Back to top' })
+    expect(controls).toHaveLength(1)
+
+    await user.click(controls[0] as HTMLElement)
+
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' })
+    expect(document.activeElement).toBe(
+      screen.getByRole('heading', { level: 1, name: 'Watchlist' })
+    )
+    expect(window.history.length).toBe(historyLength)
   })
 
   it('moves focus to the next removal action after a removal', async () => {
@@ -108,11 +136,13 @@ describe('SavedPage', () => {
     const entries = makeEntries(3)
     await renderPage(createStore(entries))
 
-    const removeButtons = await screen.findAllByRole('button', { name: /Remove Title/ })
+    const removeButtons = await screen.findAllByRole('button', {
+      name: /Remove Title \d+ from watchlist/,
+    })
     await user.click(removeButtons[0] as HTMLElement)
 
     await waitFor(() => expect(screen.getAllByRole('listitem')).toHaveLength(2))
-    expect(screen.getByRole('button', { name: 'Remove Title 2' })).toHaveFocus()
+    expect(screen.getByRole('button', { name: 'Remove Title 2 from watchlist' })).toHaveFocus()
   })
 
   it('moves focus to the collection heading when the last entry is removed', async () => {
@@ -120,7 +150,7 @@ describe('SavedPage', () => {
     await renderPage(createStore([savedEntry()]))
     await screen.findByRole('link', { name: 'Fight Club' })
 
-    await user.click(screen.getByRole('button', { name: 'Remove Fight Club' }))
+    await user.click(screen.getByRole('button', { name: 'Remove Fight Club from watchlist' }))
 
     const heading = await screen.findByRole('heading', { level: 1, name: 'Watchlist' })
     await waitFor(() => expect(heading).toHaveFocus())

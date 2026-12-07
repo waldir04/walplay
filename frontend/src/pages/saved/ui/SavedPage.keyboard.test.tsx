@@ -44,6 +44,8 @@ const makeEntries = (count: number): SavedEntry[] =>
   )
 
 beforeEach(() => {
+  Object.defineProperty(window, 'innerHeight', { configurable: true, value: 800 })
+  Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 })
   vi.mocked(fetchItem).mockReset().mockRejectedValue(new CatalogApiError('CATALOG_TIMEOUT', 504))
 })
 
@@ -55,12 +57,14 @@ const renderPage = (entries: readonly SavedEntry[]) =>
 describe('SavedPage keyboard and announcements', () => {
   it('keeps row actions in list order and visibly focusable', async () => {
     await renderPage(makeEntries(3))
-    const removeButtons = await screen.findAllByRole('button', { name: /Remove Title/ })
+    const removeButtons = await screen.findAllByRole('button', {
+      name: /Remove Title \d+ from watchlist/,
+    })
 
     expect(removeButtons.map((button) => button.getAttribute('aria-label'))).toEqual([
-      'Remove Title 3',
-      'Remove Title 2',
-      'Remove Title 1',
+      'Remove Title 3 from watchlist',
+      'Remove Title 2 from watchlist',
+      'Remove Title 1 from watchlist',
     ])
     expect(removeButtons[0]?.className).toContain('focus-visible:outline-2')
 
@@ -71,7 +75,7 @@ describe('SavedPage keyboard and announcements', () => {
   it('does not trap focus', async () => {
     const user = userEvent.setup()
     await renderPage(makeEntries(2))
-    await screen.findAllByRole('button', { name: /Remove Title/ })
+    await screen.findAllByRole('button', { name: /Remove Title \d+ from watchlist/ })
 
     await user.tab()
     const first = document.activeElement
@@ -82,6 +86,33 @@ describe('SavedPage keyboard and announcements', () => {
     expect(first).not.toBeNull()
     expect(second).not.toBe(first)
     expect(document.activeElement).not.toBe(second)
+  })
+
+  it('reaches membership and back-to-top controls by keyboard with one page h1', async () => {
+    const user = userEvent.setup()
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: 800 })
+    const { container } = await renderPage(makeEntries(1))
+
+    const current = await screen.findByRole('button', {
+      name: 'Remove Title 1 from watchlist',
+    })
+    const other = screen.getByRole('button', { name: 'Add Title 1 to favorites' })
+    const backToTop = await screen.findByRole('button', { name: 'Back to top' })
+
+    expect(container.querySelectorAll('h1')).toHaveLength(1)
+    expect(screen.getByRole('navigation', { name: 'Saved collections' })).toBeInTheDocument()
+
+    const targets = new Set<HTMLElement>([current, other, backToTop])
+    const reached = new Set<HTMLElement>()
+    for (let index = 0; index < 20 && reached.size < targets.size; index += 1) {
+      await user.tab()
+      const active = document.activeElement
+      if (active instanceof HTMLElement && targets.has(active)) {
+        reached.add(active)
+      }
+    }
+
+    expect([...targets].every((target) => reached.has(target))).toBe(true)
   })
 
   it('announces Show more once', async () => {
@@ -96,13 +127,23 @@ describe('SavedPage keyboard and announcements', () => {
   it('announces a removal once', async () => {
     const user = userEvent.setup()
     await renderPage(makeEntries(2))
-    await screen.findAllByRole('button', { name: /Remove Title/ })
+    await screen.findAllByRole('button', { name: /Remove Title \d+ from watchlist/ })
 
-    await user.click(screen.getByRole('button', { name: 'Remove Title 1' }))
+    await user.click(screen.getByRole('button', { name: 'Remove Title 1 from watchlist' }))
 
     await waitFor(() =>
       expect(screen.getAllByText('Title 1 removed from your watchlist.')).toHaveLength(1)
     )
+  })
+
+  it('moves focus to the next entry control after a removal', async () => {
+    const user = userEvent.setup()
+    await renderPage(makeEntries(3))
+
+    await user.click(await screen.findByRole('button', { name: 'Remove Title 1 from watchlist' }))
+
+    await waitFor(() => expect(screen.getAllByRole('listitem')).toHaveLength(2))
+    expect(screen.getByRole('button', { name: 'Remove Title 2 from watchlist' })).toHaveFocus()
   })
 
   it('announces clearing all saved titles once', async () => {

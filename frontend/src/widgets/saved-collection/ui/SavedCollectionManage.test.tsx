@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
@@ -84,6 +84,49 @@ describe('SavedCollectionManage', () => {
       await screen.findByText('All saved titles were deleted from this device.')
     ).toBeInTheDocument()
   })
+
+  it.each([
+    ['watchlist', 'Delete watchlist', 'Confirm delete watchlist'],
+    ['favorites', 'Delete favorites', 'Confirm delete favorites'],
+  ] as const)(
+    'shares equal full-width stacked actions below sm in every %s state',
+    async (collection, deleteCollection, confirmCollection) => {
+      const user = userEvent.setup()
+      const store = createStore()
+      await renderWithProviders(<SavedCollectionManage collection={collection} store={store} />)
+
+      const assertActionPair = (firstName: string): void => {
+        const container = screen.getByRole('button', { name: firstName })
+          .parentElement as HTMLElement
+        expect(container.className).toBe('flex flex-col gap-2 sm:flex-row')
+        const buttons = within(container).getAllByRole('button')
+        expect(buttons).toHaveLength(2)
+        for (const button of buttons) {
+          expect(button.className).toContain('w-full')
+          expect(button.className).toContain('sm:w-auto')
+        }
+      }
+
+      expect(screen.getByRole('button', { name: deleteCollection })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Delete all saved titles' })).toBeInTheDocument()
+      assertActionPair(deleteCollection)
+
+      await user.click(screen.getByRole('button', { name: deleteCollection }))
+      expect(screen.getByRole('button', { name: confirmCollection })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument()
+      assertActionPair(confirmCollection)
+
+      await user.click(screen.getByRole('button', { name: 'Cancel' }))
+      await user.click(screen.getByRole('button', { name: 'Delete all saved titles' }))
+      expect(
+        screen.getByRole('button', { name: 'Confirm delete all saved titles' })
+      ).toBeInTheDocument()
+      assertActionPair('Confirm delete all saved titles')
+
+      await user.click(screen.getByRole('button', { name: 'Confirm delete all saved titles' }))
+      await waitFor(() => expect(store.getSnapshot().status).toBe('empty'))
+    }
+  )
 
   it('is operable from the keyboard', async () => {
     const user = userEvent.setup()

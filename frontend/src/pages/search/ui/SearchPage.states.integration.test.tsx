@@ -20,7 +20,18 @@ vi.mock('@/entities/catalog/api/catalogClient', () => ({
 const { fetchCapabilities, fetchSectionPage, fetchItem, fetchSearchPage } =
   await import('@/entities/catalog/api/catalogClient')
 
+const setViewport = (height: number, scrollY: number): void => {
+  Object.defineProperty(window, 'innerHeight', { configurable: true, value: height })
+  Object.defineProperty(window, 'scrollY', { configurable: true, value: scrollY })
+}
+
+const scrollTo = (scrollY: number): void => {
+  Object.defineProperty(window, 'scrollY', { configurable: true, value: scrollY })
+  act(() => window.dispatchEvent(new Event('scroll')))
+}
+
 beforeEach(() => {
+  setViewport(800, 0)
   installMatchMediaMock(true)
   vi.mocked(fetchCapabilities)
     .mockReset()
@@ -124,6 +135,39 @@ describe('SearchPage state distinctions', () => {
     await user.click(screen.getByRole('button', { name: 'Edit search' }))
 
     expect(document.activeElement).toBe(screen.getByRole('searchbox'))
+  })
+
+  it('never renders back-to-top while search guidance is shown', async () => {
+    renderApp(['/search'])
+
+    await screen.findByRole('heading', { name: 'Find something to watch' })
+    scrollTo(1200)
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 40))
+    })
+
+    expect(screen.queryByRole('button', { name: 'Back to top' })).toBeNull()
+  })
+
+  it('mounts one back-to-top control for valid results at the threshold', async () => {
+    vi.mocked(fetchSearchPage).mockResolvedValue(firstSearchPage())
+    const scrollToTop = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
+    const user = userEvent.setup()
+    const { router } = renderApp(['/search?q=the+matrix'])
+
+    await screen.findByRole('list', { name: 'Search results for the matrix' })
+    expect(screen.queryByRole('button', { name: 'Back to top' })).toBeNull()
+
+    scrollTo(800)
+    const controls = await screen.findAllByRole('button', { name: 'Back to top' })
+    expect(controls).toHaveLength(1)
+
+    await user.click(controls[0] as HTMLElement)
+
+    expect(scrollToTop).toHaveBeenCalledWith({ top: 0, behavior: 'auto' })
+    expect(document.activeElement).toBe(document.getElementById('page-heading'))
+    expect(router.state.location.pathname).toBe('/search')
+    expect(router.state.location.search).toBe('?q=the+matrix')
   })
 
   it('renders attribution for stale and partially loaded results', async () => {

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { movieItem, tvItem } from '@/test/fixtures/catalog'
 import { searchPageEnvelope } from '@/test/fixtures/catalog/search'
 import { renderWithProviders } from '@/test/renderWithProviders'
+import { runAxe } from '@/test/axe'
 
 import { SearchPage } from './SearchPage'
 
@@ -19,6 +20,8 @@ vi.mock('@/entities/catalog/api/catalogClient', () => ({
 const { fetchSearchPage } = await import('@/entities/catalog/api/catalogClient')
 
 beforeEach(() => {
+  Object.defineProperty(window, 'innerHeight', { configurable: true, value: 800 })
+  Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 })
   vi.mocked(fetchSearchPage).mockReset()
 })
 
@@ -62,6 +65,27 @@ describe('SearchPage Spanish resources', () => {
     expect(screen.getByText('1999')).toHaveClass('tabular-nums')
     expect(screen.getByText('8,4 / 10')).toHaveClass('tabular-nums')
     expect(screen.getByText('Películas')).toBeInTheDocument()
+  })
+
+  it('localizes the back-to-top control for valid results past one viewport', async () => {
+    vi.mocked(fetchSearchPage).mockResolvedValue(
+      searchPageEnvelope({ items: [movieItem()], hasMore: false, totalPages: 1 })
+    )
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: 900 })
+
+    const page = await renderSpanish('/search?q=matrix')
+
+    await screen.findByText('1 título mostrado')
+    const controls = screen.getAllByRole('button', { name: 'Volver arriba' })
+    expect(controls).toHaveLength(1)
+    expect(controls[0]?.className).toContain('h-11')
+    expect(controls[0]?.className).toContain('w-11')
+
+    const root = page.container.firstElementChild as HTMLElement
+    expect(root.className).not.toMatch(/overflow-x-(auto|scroll)/)
+
+    const results = await runAxe(page.container)
+    expect(results.violations).toHaveLength(0)
   })
 
   it('interpolates the query as plain text without interpreting markup', async () => {
