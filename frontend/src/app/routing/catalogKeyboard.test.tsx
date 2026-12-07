@@ -84,7 +84,7 @@ describe('catalog keyboard journey', () => {
 
     expect(reached).toContain('Movies')
     expect(reached).toContain('TV Shows')
-    expect(reached.some((label) => label.includes('See all Popular'))).toBe(true)
+    expect(reached.some((label) => label === 'See all')).toBe(true)
     expect(reached.some((label) => label.includes('Fight Club'))).toBe(true)
     expect(reached.some((label) => label.includes('Load more'))).toBe(false)
   })

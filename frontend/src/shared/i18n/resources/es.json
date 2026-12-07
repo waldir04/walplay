@@ -166,6 +166,9 @@
       "movie": "Películas",
       "tv": "Series"
     },
+    "navigation": {
+      "label": "Secciones del catálogo en esta página"
+    },
     "sections": {
       "trending": "Tendencias",
       "popular": "Popular",
@@ -177,7 +180,9 @@
       "topRated": "Mejor valoradas"
     },
     "actions": {
+      "backToTop": "Volver arriba",
       "seeAll": "Ver todo {{section}}",
+      "seeAllVisible": "Ver todo",
       "loadMore": "Cargar más",
       "retry": "Intentar de nuevo",
       "returnToCatalog": "Volver al catálogo",
@@ -252,6 +257,9 @@
     },
     "navigation": {
       "label": "Secciones de esta página"
+    },
+    "actions": {
+      "backToTop": "Volver arriba"
     },
     "carousel": {
       "previous": "Desplazar {{label}} hacia atrás",

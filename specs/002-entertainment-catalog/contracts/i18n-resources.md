@@ -53,6 +53,7 @@ English is authoritative for key names.
 | Key | Use |
 |---|---|
 | `catalog.actions.seeAll` | Section "See all" accessible name; interpolates the section label |
+| `catalog.actions.seeAllVisible` | Visible section "See all" label; the accessible name remains `catalog.actions.seeAll` |
 | `catalog.actions.loadMore` | Load-more control label |
 | `catalog.actions.retry` | Retry action |
 | `catalog.actions.returnToCatalog` | Detail return action |

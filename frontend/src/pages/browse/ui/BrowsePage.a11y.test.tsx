@@ -35,6 +35,9 @@ describe('BrowsePage accessibility', () => {
 
     expect(container.querySelectorAll('h1')).toHaveLength(1)
     expect(screen.getByRole('group', { name: 'Media type' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('navigation', { name: 'Catalog sections on this page' })
+    ).toBeInTheDocument()
     const results = await runAxe(container)
     expect(results.violations).toHaveLength(0)
   })

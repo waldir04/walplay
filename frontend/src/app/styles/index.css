@@ -89,4 +89,8 @@
   .detail-section-target {
     scroll-margin-top: calc(var(--detail-nav-offset, 0px) + var(--spacing-section));
   }
+
+  .section-nav-target {
+    scroll-margin-top: calc(var(--section-nav-offset, 0px) + var(--spacing-section));
+  }
 }

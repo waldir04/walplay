@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router'
@@ -5,6 +6,7 @@ import { useQueryClient } from '@tanstack/react-query'
 
 import {
   CatalogCardSkeleton,
+  SECTION_LABEL_KEYS,
   isInterfaceLanguage,
   parseCatalogPath,
   useCapabilitiesQuery,
@@ -12,7 +14,8 @@ import {
 import type { SectionId } from '@/entities/catalog'
 import { MediaTypeSwitch } from '@/features/switch-catalog-media'
 import { PAGE_HEADING_ID } from '@/shared/lib/domIds'
-import { Button } from '@/shared/ui'
+import { useSectionNavigation } from '@/shared/lib/useSectionNavigation'
+import { BackToTopButton, Button, SectionNav } from '@/shared/ui'
 import { CatalogSectionPreview } from '@/widgets/catalog-section-preview'
 import type { PreviewStatus } from '@/widgets/catalog-section-preview'
 import { ProviderAttribution } from '@/widgets/provider-attribution'
@@ -55,14 +58,40 @@ export const BrowsePage = () => {
 
   const mediaTypeLabel = t(`catalog.mediaType.${mediaType}`)
 
+  const navigationIds = supportedSections.map((section) => `catalog-section-${section.id}`)
+  const showSectionNavigation =
+    capabilities.isSuccess && !allFailed && supportedSections.length >= 2
+  const navigation = useSectionNavigation({
+    ids: showSectionNavigation ? navigationIds : [],
+    fallbackId: navigationIds[0] ?? 'catalog-section-trending',
+    order: navigationIds,
+    resetKey: mediaType,
+  })
+  const wrapperStyle = {
+    '--section-nav-offset': `${navigation.navHeight}px`,
+  } as CSSProperties
+
   return (
-    <div className="flex flex-col gap-section">
+    <div className="flex flex-col gap-section" style={wrapperStyle}>
       <div className="flex flex-col gap-stack">
         <h1 id={PAGE_HEADING_ID} tabIndex={-1} className="text-display text-text">
           {t('catalog.landing.heading', { mediaType: mediaTypeLabel })}
         </h1>
         <MediaTypeSwitch current={mediaType} />
       </div>
+
+      {showSectionNavigation ? (
+        <SectionNav
+          items={supportedSections.map((section) => ({
+            id: `catalog-section-${section.id}`,
+            labelKey: SECTION_LABEL_KEYS[section.id],
+          }))}
+          activeId={navigation.activeId}
+          onActivate={navigation.setActiveId}
+          labelKey="catalog.navigation.label"
+          navRef={navigation.navRef}
+        />
+      ) : null}
 
       {capabilities.isPending ? (
         <div
@@ -124,6 +153,14 @@ export const BrowsePage = () => {
       ) : null}
 
       <ProviderAttribution />
+
+      {showSectionNavigation ? (
+        <BackToTopButton
+          visible={navigation.isStuck}
+          labelKey="catalog.actions.backToTop"
+          focusTargetId={PAGE_HEADING_ID}
+        />
+      ) : null}
     </div>
   )
 }

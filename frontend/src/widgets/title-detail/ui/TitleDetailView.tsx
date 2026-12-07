@@ -2,6 +2,8 @@ import type { CSSProperties, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { DetailCapabilities } from '@/shared/config/detailCapabilities'
+import { PAGE_HEADING_ID } from '@/shared/lib/domIds'
+import { BackToTopButton } from '@/shared/ui'
 
 import type { Season, TitleDetail } from '@/entities/catalog'
 
@@ -15,6 +17,7 @@ import type { SeasonSectionState } from './SeasonEpisodesSection'
 import { SectionNav } from './SectionNav'
 import { OverviewSection } from './OverviewSection'
 import {
+  DETAIL_NAVIGATION_MIN_SECTIONS,
   buildDetailSections,
   shouldRenderCredits,
   shouldRenderRelated,
@@ -157,6 +160,12 @@ export const TitleDetailView = ({
       ) : null}
 
       <ProviderMetadata popularity={detail.popularity} attribution={attribution} />
+
+      <BackToTopButton
+        visible={items.length >= DETAIL_NAVIGATION_MIN_SECTIONS && navigation.isStuck}
+        labelKey="detail.actions.backToTop"
+        focusTargetId={PAGE_HEADING_ID}
+      />
     </div>
   )
 }

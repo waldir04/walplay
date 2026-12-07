@@ -61,15 +61,23 @@ export const CatalogSectionPreview = ({
   }, [capability.id, onStatusChange, status])
 
   const errorState = stateForError(query.error)
-  const headingId = `catalog-section-${capability.id}`
+  const targetId = `catalog-section-${capability.id}`
+  const headingId = `${targetId}-heading`
   const sectionLabel = t(SECTION_LABEL_KEYS[capability.id])
   const category = categoryFor(capability)
+  const seeAllLabel = t('catalog.actions.seeAllVisible')
+  const seeAllName =
+    category === undefined
+      ? undefined
+      : t('catalog.actions.seeAll', { section: t(CATEGORY_LABEL_KEYS[category]) })
 
   return (
     <section
+      id={targetId}
+      tabIndex={-1}
       aria-labelledby={headingId}
       aria-busy={query.isPending}
-      className="flex flex-col gap-3"
+      className="section-nav-target flex flex-col gap-3"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id={headingId} className="text-title text-text">
@@ -79,11 +87,9 @@ export const CatalogSectionPreview = ({
           <Link
             to={categoryPath(mediaType, category)}
             className="min-h-11 px-1 text-caption"
-            aria-label={t('catalog.actions.seeAll', {
-              section: t(CATEGORY_LABEL_KEYS[category]),
-            })}
+            aria-label={seeAllName}
           >
-            {t('catalog.actions.seeAll', { section: t(CATEGORY_LABEL_KEYS[category]) })}
+            {seeAllLabel}
           </Link>
         ) : null}
       </div>
