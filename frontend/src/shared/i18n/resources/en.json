@@ -166,6 +166,9 @@
       "movie": "Movies",
       "tv": "TV Shows"
     },
+    "navigation": {
+      "label": "Catalog sections on this page"
+    },
     "sections": {
       "trending": "Trending",
       "popular": "Popular",
@@ -177,7 +180,9 @@
       "topRated": "Top rated"
     },
     "actions": {
+      "backToTop": "Back to top",
       "seeAll": "See all {{section}}",
+      "seeAllVisible": "See all",
       "loadMore": "Load more",
       "retry": "Try again",
       "returnToCatalog": "Return to the catalog",
@@ -252,6 +257,9 @@
     },
     "navigation": {
       "label": "Sections on this page"
+    },
+    "actions": {
+      "backToTop": "Back to top"
     },
     "carousel": {
       "previous": "Scroll {{label}} backward",

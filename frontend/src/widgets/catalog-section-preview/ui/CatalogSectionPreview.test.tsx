@@ -44,10 +44,9 @@ describe('CatalogSectionPreview', () => {
     const items = screen.getAllByRole('listitem')
     expect(items[0]).toHaveTextContent('Fight Club')
     expect(items[1]).toHaveTextContent('Arrival')
-    expect(screen.getByRole('link', { name: 'See all Popular' })).toHaveAttribute(
-      'href',
-      '/browse/movies/popular'
-    )
+    const seeAll = screen.getByRole('link', { name: 'See all Popular' })
+    expect(seeAll).toHaveTextContent(/^See all$/)
+    expect(seeAll).toHaveAttribute('href', '/browse/movies/popular')
   })
 
   it('never paginates: no load-more control is rendered', async () => {

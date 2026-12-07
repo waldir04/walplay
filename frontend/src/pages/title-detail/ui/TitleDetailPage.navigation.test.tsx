@@ -84,6 +84,42 @@ describe('detail page section navigation', () => {
     expect(window.location.hash).toBe('')
   })
 
+  it('shows a localized back-to-top control only while the section navigation is stuck', async () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
+    const user = userEvent.setup()
+    await renderMovie()
+    await screen.findByRole('heading', { level: 1, name: 'Fight Club' })
+    const nav = await screen.findByRole('navigation', { name: 'Sections on this page' })
+
+    expect(screen.queryByRole('button', { name: 'Back to top' })).toBeNull()
+
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: 100 })
+    nav.getBoundingClientRect = () =>
+      ({
+        top: 0,
+        height: 44,
+        width: 320,
+        left: 0,
+        right: 320,
+        bottom: 44,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+      }) as DOMRect
+    window.dispatchEvent(new Event('scroll'))
+
+    const button = await screen.findByRole('button', { name: 'Back to top' })
+    await user.click(button)
+
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' })
+    expect(document.activeElement).toBe(document.getElementById('page-heading'))
+
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 })
+    window.dispatchEvent(new Event('scroll'))
+
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Back to top' })).toBeNull())
+  })
+
   it('does not push or replace history when a section is activated', async () => {
     const pushState = vi.spyOn(window.history, 'pushState')
     const replaceState = vi.spyOn(window.history, 'replaceState')
