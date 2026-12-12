@@ -17,9 +17,26 @@ jobs:
       - name: Ensure PR comes from develop
         env:
           HEAD_REF: ${{ github.head_ref }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
           HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
           BASE_REPO: ${{ github.repository }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_AUTHOR_TYPE: ${{ github.event.pull_request.user.type }}
+          PR_IS_AUTORELEASE: "${{ contains(github.event.pull_request.labels.*.name, 'autorelease: pending') }}"
         run: |
+          # Release Please PRs are the only branch-based releases into main. The
+          # exception requires the exact head, base main, a same-repository PR, and
+          # the App bot author or the autorelease: pending label.
+          if [[ "$HEAD_REF" == "release-please--branches--main--components--frontend" ||
+                "$HEAD_REF" == "release-please--branches--main--components--backend" ]] &&
+            [ "$BASE_REF" = "main" ] &&
+            [ "$HEAD_REPO" = "$BASE_REPO" ]; then
+            if [ "$PR_AUTHOR_TYPE" = "Bot" ] || [[ "$PR_AUTHOR" == *'[bot]' ]] || [ "$PR_IS_AUTORELEASE" = "true" ]; then
+              echo "Release Please head '$HEAD_REF' is allowed to target main."
+              exit 0
+            fi
+          fi
+
           if [[ "$HEAD_REF" != "develop" || "$HEAD_REPO" != "$BASE_REPO" ]]; then
             echo "Only pull requests from develop are allowed."
             exit 1

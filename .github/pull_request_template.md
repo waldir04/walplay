@@ -2,6 +2,14 @@
 
 <!-- Briefly explain what this PR does and why. -->
 
+## Release impact
+
+<!-- State which application and version this affects (for example "frontend" or "backend"),
+     or "none" for changes that do not ship an application build. Releases are created only by
+     merging Release Please Pull Requests. -->
+
+- Application/version: none
+
 ## Changes
 
 <!-- List the main changes introduced by this PR. -->

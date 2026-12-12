@@ -75,6 +75,49 @@ The job validates the branch-name format only. It does not check that `specs/NNN
 exists or that the branch slug matches a specification folder; that correspondence remains a
 project convention enforced through the constitution and development workflow.
 
+## Release Please head exception
+
+`Branch name validation` and `Validate PR Source Branch` accept two additional heads into `main`,
+and nothing else:
+
+- `release-please--branches--main--components--frontend`
+- `release-please--branches--main--components--backend`
+
+The exception requires a `pull_request` event, base branch `main`, a same-repository head, and
+either the GitHub App bot author or the `autorelease: pending` label. Every other Pull Request to
+`main` still has to come from `develop`. A human `develop` → `main` Pull Request remains the normal
+integration path, and the exception never applies to push events.
+
+## Additional Pull Request workflows
+
+Additional workflows run alongside `ci.yml`:
+
+| Workflow | Job | Trigger | Purpose |
+| -------- | --- | ------- | ------- |
+| `PR Checks` | `Validate PR title` | `pull_request` (`opened`, `edited`, `synchronize`, `reopened`) | Lints the Pull Request title with the same commitlint configuration as the local `commit-msg` hook. It enforces the grammar only on `develop` and passes with a notice on other bases. |
+| `PR Checks` | `Release bootstrap check` | Same | Fails when a package still pins `release-as` while a matching `frontend-v*` or `backend-v*` tag exists, evaluated at the Pull Request head revision. |
+| `Release` | `Release Please` | `push` to `main`, `workflow_dispatch` | Opens or updates Release Pull Requests with the GitHub App token. It never builds, deploys, or edits settings. |
+| `Frontend Deploy` | `Deploy frontend` | `release: published` | Verifies the release and deploys the exact tag to Cloudflare Workers Static Assets. |
+| `Backend Deploy` | `Deploy backend` | `release: published` | Verifies the release and triggers Render for the exact tag commit. |
+
+`PR Checks` uses `contents: read` and `pull-requests: read`, with concurrency
+`pr-checks-${{ github.event.pull_request.number }}` and `cancel-in-progress: true`. Release
+verification runs before any dependency installation in both deployment workflows. The release,
+deployment, and recovery procedures, including owner-only settings, are documented in
+[Release Management](release-management.md).
+
+## Required-check mapping
+
+| Check | `develop` | `main` |
+| ----- | --------- | ------ |
+| `Frontend checks` | required | required |
+| `Backend checks` | required | required |
+| `Branch name validation` | required | required |
+| `Validate PR title` | required | required |
+| `Release bootstrap check` | required | required |
+| `Validate PR Source Branch` | not run | required |
+
+
 ## Concurrency
 
 Runs are grouped by workflow and Git ref (`${{ github.workflow }}-${{ github.ref }}`) with
@@ -161,8 +204,9 @@ For each branch, open **Settings → Branches → Add branch protection rule** (
 1. **Branch name pattern**: `develop` (repeat the rule for `main`).
 2. Enable **Require a pull request before merging**.
 3. Enable **Require status checks to pass before merging**.
-4. Search for and select the **`Frontend checks`**, **`Backend checks`**, and **`Branch name
-   validation`** status checks.
+4. Search for and select the **`Frontend checks`**, **`Backend checks`**, **`Branch name
+   validation`**, **`Validate PR title`**, and **`Release bootstrap check`** status checks. For
+   `main`, also select **`Validate PR Source Branch`**.
 5. Recommended: enable **Require branches to be up to date before merging**.
 6. Recommended: enable **Do not allow bypassing the above settings** so administrators are
    also blocked by the gate.
@@ -171,8 +215,10 @@ For each branch, open **Settings → Branches → Add branch protection rule** (
 The workflow reports exactly three checks: `Frontend checks`, `Backend checks`, and `Branch
 name validation`. The application jobs always report a conclusion: they pass when their
 application is absent and run the full script contract once it is introduced. The branch job
-passes when the branch name is valid. Requiring all three is therefore safe before either
-application exists, and starts gating an application as soon as it appears.
+passes when the branch name is valid. Requiring the checks is therefore safe before either
+application exists, and starts gating an application as soon as it appears. `PR Checks` adds
+`Validate PR title` and `Release bootstrap check`, and `PR Source Validation` adds
+`Validate PR Source Branch` on `main`.
 
 Notes:
 

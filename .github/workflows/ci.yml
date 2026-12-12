@@ -200,6 +200,12 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           HEAD_REF: ${{ github.head_ref }}
           REF_NAME: ${{ github.ref_name }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_AUTHOR_TYPE: ${{ github.event.pull_request.user.type }}
+          PR_IS_AUTORELEASE: "${{ contains(github.event.pull_request.labels.*.name, 'autorelease: pending') }}"
         run: |
           set -euo pipefail
 
@@ -207,6 +213,19 @@ jobs:
             branch="$HEAD_REF"
           else
             branch="$REF_NAME"
+          fi
+
+          # Release Please heads are the only release branches allowed to target main.
+          # The exception requires the exact head, base main, a same-repository PR, and
+          # the App bot author or the autorelease: pending label.
+          if [ "$EVENT_NAME" = "pull_request" ] && [ "$BASE_REF" = "main" ] &&
+            { [ "$branch" = "release-please--branches--main--components--frontend" ] ||
+              [ "$branch" = "release-please--branches--main--components--backend" ]; } &&
+            [ "$HEAD_REPO" = "$BASE_REPO" ]; then
+            if [ "$PR_AUTHOR_TYPE" = "Bot" ] || [[ "$PR_AUTHOR" == *'[bot]' ]] || [ "$PR_IS_AUTORELEASE" = "true" ]; then
+              echo "Release Please head '$branch' is exempt from topic-branch naming."
+              exit 0
+            fi
           fi
 
           if [ -z "$branch" ]; then

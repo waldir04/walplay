@@ -73,3 +73,20 @@ When working on frontend features, you MUST use the installed Modern Web Guidanc
 - When a significant product decision changes, identify whether the Product Overview also needs to be updated.
 
 These documents must be reviewed as part of the Spec Kit workflow, not treated as optional reference material.
+
+## Release and Deployment Rules
+
+- Do not create, move, delete, or force-push release tags; do not create or edit GitHub Releases,
+  and do not deploy, trigger hosting, or change hosting settings. Release and deployment happen only
+  through the documented human-merged Release Please flow.
+- A human merge of a Release Pull Request is the only authorization for a tag, Release, or
+  deployment. Never enable auto-merge, approve, or merge a Release Pull Request on your own.
+- Keep release verification fail-closed: `scripts/release/verify-release.mjs` runs before any
+  install, build, or hosting call, and workflows stay read-only.
+- Never bypass or weaken `Validate PR title`, `Release bootstrap check`, `Branch name validation`,
+  or `Validate PR Source Branch`.
+- Release Please configuration, the manifest, and the bootstrap pin are committed release state.
+  Change them only with reviewed changes; remove `release-as` after the first release of each
+  application.
+- Owner-only settings (GitHub App, required checks, tag rulesets, Cloudflare, Render) are documented
+  in `docs/release-management.md` and are never automated from this repository.

@@ -83,22 +83,39 @@ Branch and review conventions:
 
 - Specification branches use `feat/NNN-slug`, `docs/NNN-slug`, or `fix/NNN-slug`, matching the folder under `specs/`.
 - Non-specification branches use `chore/slug` or `refactor/slug`.
-- Pull requests into `main` must originate from `develop`.
-- Commit messages follow Conventional Commits, enforced by commitlint.
+- Pull requests into `main` must originate from `develop`. Only the two exact Release Please heads
+  (`...components--frontend` and `...components--backend`) are allowed to target `main` directly,
+  with the App bot author or the `autorelease: pending` label.
+- Commit messages follow Conventional Commits, enforced by commitlint. Pull request titles targeting
+  `develop` are validated with the same grammar.
 
 Quality gates:
 
 - Every application must pass `lint`, `typecheck`, `test`, and `build`.
 - Husky runs Prettier and frontend ESLint on staged files before commit, and the full application checks before push.
-- CI runs the same application checks on pull requests and pushes to `develop` and `main`, plus branch-name validation.
+- CI runs the same application checks on pull requests and pushes to `develop` and `main`, plus branch-name validation. `Validate PR title` and `Release bootstrap check` run on every pull request.
 
 See [Continuous Integration](docs/ci.md) for the complete workflow, detection rules, and local reproduction commands.
+
+## Releases and deployment
+
+The frontend and backend are released independently. Release Please opens one Release Pull Request
+per application; a human merge with a merge commit creates `frontend-vX.Y.Z` or `backend-vX.Y.Z` and
+a published Release, which then triggers that application's deployment to Cloudflare Workers Static
+Assets or Render. Deployment verifies the released tag before any build, and a failed deployment
+leaves the previous version serving. No agent commits, tags, releases, or deploys on its own.
+
+See [Release Management](docs/release-management.md) for the lifecycle, first-release and bootstrap
+cleanup checklists, dry run, verification, recovery, and owner-only settings, and
+[ADR 0011](docs/adr/0011-release-gated-deployment.md) for the resolved hosting and release topology.
+
 
 ## Documentation
 
 - [Product Overview](docs/product-overview.md)
 - [Project Constitution](.specify/memory/constitution.md)
 - [Continuous Integration](docs/ci.md)
+- [Release Management](docs/release-management.md)
 - [Architecture Decision Records](docs/adr/)
 - [Frontend README](frontend/README.md)
 - [Backend README](backend/README.md)

@@ -1,0 +1,102 @@
+name: Frontend Deploy
+
+# Release-gated deployment of the frontend to Cloudflare Workers Static Assets.
+# The only trigger is a published GitHub Release; verification fails closed before
+# any install, build, or hosting call. See docs/release-management.md.
+
+on:
+  release:
+    types:
+      - published
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy frontend
+    if: startsWith(github.event.release.tag_name, 'frontend-v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out released tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: frontend/.nvmrc
+
+      - name: Verify release
+        id: verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+        run: |
+          git fetch origin main
+          node scripts/release/verify-release.mjs \
+            --app frontend \
+            --event-tag "${{ github.event.release.tag_name }}"
+
+      - name: Require production API base URL
+        env:
+          FRONTEND_API_BASE_URL: ${{ vars.FRONTEND_API_BASE_URL }}
+        run: |
+          if [ -z "${FRONTEND_API_BASE_URL:-}" ]; then
+            echo "::error::FRONTEND_API_BASE_URL repository variable is not set."
+            exit 1
+          fi
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build
+        working-directory: frontend
+        env:
+          VITE_APP_ENV: production
+          VITE_APP_VERSION: ${{ steps.verify.outputs.version }}
+          VITE_API_BASE_URL: ${{ vars.FRONTEND_API_BASE_URL }}
+          VITE_AVAILABILITY_ENABLED: "${{ vars.FRONTEND_AVAILABILITY_ENABLED || 'false' }}"
+          VITE_TRAILERS_ENABLED: "${{ vars.FRONTEND_TRAILERS_ENABLED || 'false' }}"
+          VITE_RECOMMENDATIONS_ENABLED: "${{ vars.FRONTEND_RECOMMENDATIONS_ENABLED || 'false' }}"
+        run: npm run build
+
+      - name: Deploy to Cloudflare Workers Static Assets
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: frontend
+          command: deploy
+          wranglerVersion: '4'
+
+      - name: Smoke check (optional)
+        env:
+          FRONTEND_PRODUCTION_URL: ${{ vars.FRONTEND_PRODUCTION_URL }}
+        run: |
+          if [ -z "${FRONTEND_PRODUCTION_URL:-}" ]; then
+            echo "::notice::FRONTEND_PRODUCTION_URL is not set; skipping the frontend smoke check."
+            exit 0
+          fi
+
+          for attempt in 1 2 3 4 5; do
+            if curl -fsS -o /dev/null "$FRONTEND_PRODUCTION_URL"; then
+              echo "Frontend production URL responded successfully."
+              exit 0
+            fi
+            echo "Attempt $attempt/5: frontend not ready yet; retrying."
+            sleep 10
+          done
+
+          echo "::error::Frontend production URL did not return a 2xx response."
+          exit 1
