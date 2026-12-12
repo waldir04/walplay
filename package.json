@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "prepare": "husky",
-    "commitlint": "commitlint --from HEAD~1 --to HEAD"
+    "commitlint": "commitlint --from HEAD~1 --to HEAD",
+    "test:release": "node --test \"scripts/release/__tests__/*.test.mjs\""
   },
   "devDependencies": {
     "@commitlint/cli": "^19.8.0",

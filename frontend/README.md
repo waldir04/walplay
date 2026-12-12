@@ -31,11 +31,14 @@ provider endpoint, or database URL is used in the browser.
 The inventory is closed. `src/shared/config/env.ts` is the only module that reads
 `import.meta.env`; every other module receives the validated configuration.
 
-| Variable            | Required   | Default                 | Accepted values                                 | User-facing |
-| ------------------- | ---------- | ----------------------- | ----------------------------------------------- | ----------- |
-| `VITE_APP_ENV`      | yes        | —                       | `local`, `development`, `staging`, `production` | no          |
-| `VITE_APP_VERSION`  | no         | `0.0.0`                 | non-empty version-like string (e.g. `1.4.2`)    | never       |
-| `VITE_API_BASE_URL` | production | `http://localhost:4000` | http(s) URL                                     | no          |
+| Variable                       | Required   | Default                 | Accepted values                                 | User-facing |
+| ------------------------------ | ---------- | ----------------------- | ----------------------------------------------- | ----------- |
+| `VITE_APP_ENV`                 | yes        | —                       | `local`, `development`, `staging`, `production` | no          |
+| `VITE_APP_VERSION`             | no         | `0.0.0`                 | non-empty version-like string (e.g. `1.4.2`)    | never       |
+| `VITE_API_BASE_URL`            | production | `http://localhost:4000` | http(s) URL                                     | no          |
+| `VITE_AVAILABILITY_ENABLED`    | no         | `false`                 | `true`, `false`                                 | no          |
+| `VITE_TRAILERS_ENABLED`        | no         | `false`                 | `true`, `false`                                 | no          |
+| `VITE_RECOMMENDATIONS_ENABLED` | no         | `false`                 | `true`, `false`                                 | no          |
 
 If `VITE_APP_ENV` is missing or invalid, the application renders only a localized
 `AppConfigError` screen. If `VITE_APP_VERSION` is missing, empty, or invalid, the
@@ -56,6 +59,37 @@ value. Warnings never contain values.
 | `npm run build`            | Type-check plus production Vite build                       |
 | `npm run preview`          | Serve the production build                                  |
 | `npm run format`           | Prettier write                                              |
+
+## Deployment
+
+Production deployment is release-gated, not branch-triggered. A human-merged Release Pull Request
+creates `frontend-vX.Y.Z`, and `.github/workflows/frontend-deploy.yml` checks out that exact tag,
+verifies the published release, builds, and deploys `frontend/dist` to Cloudflare Workers Static
+Assets. A failed verification, build, or upload leaves the previous Worker version serving.
+
+`wrangler.jsonc` declares the assets-only Worker `walplay-frontend`, serves `./dist`, and uses
+`not_found_handling: "single-page-application"` so deep links fall back to `index.html`. Workers
+Builds stays disabled; the release workflow is the only deploy path.
+
+Build-time variables are injected by the workflow and are never secrets:
+
+| Variable                       | Deployment value                                                        |
+| ------------------------------ | ----------------------------------------------------------------------- |
+| `VITE_APP_ENV`                 | `production`                                                            |
+| `VITE_APP_VERSION`             | the verified release version                                            |
+| `VITE_API_BASE_URL`            | the `FRONTEND_API_BASE_URL` repository variable (required)              |
+| `VITE_AVAILABILITY_ENABLED`    | `FRONTEND_AVAILABILITY_ENABLED` repository variable, default `false`    |
+| `VITE_TRAILERS_ENABLED`        | `FRONTEND_TRAILERS_ENABLED` repository variable, default `false`        |
+| `VITE_RECOMMENDATIONS_ENABLED` | `FRONTEND_RECOMMENDATIONS_ENABLED` repository variable, default `false` |
+
+The capability flags stay `false` unless their repository variable is set. Keep the gates recorded
+in ADR 0006 and ADR 0007: availability and trailers must not be enabled in production until their
+release conditions are resolved, and the corresponding backend flags
+(`AVAILABILITY_ENABLED`, `TRAILERS_ENABLED`) must be enabled on Render at the same time.
+
+See [Release Management](../docs/release-management.md) for the release flow, first-release
+checklist, and recovery, and [ADR 0011](../docs/adr/0011-release-gated-deployment.md) for the
+topology decision.
 
 ## Reliability validation
 

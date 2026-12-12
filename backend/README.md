@@ -119,6 +119,29 @@ the same four scripts as the frontend job. `.husky/pre-push` runs both
 applications when present and fails when an introduced application is missing its
 lockfile or Node pin.
 
+## Render deployment
+
+Production deployment is release-gated. A human-merged Release Pull Request creates
+`backend-vX.Y.Z`, and `.github/workflows/backend-deploy.yml` checks out that tag, verifies the
+published release, builds, then calls the Render Trigger Deploy API with the verified commit:
+
+```http
+POST https://api.render.com/v1/services/{RENDER_SERVICE_ID}/deploys
+Authorization: Bearer {RENDER_API_KEY}
+Content-Type: application/json
+
+{ "commitId": "<verified tag commit>" }
+```
+
+Render service requirements (owner-only, not committed): Node.js 22, root directory `backend`, build
+command `npm ci && npm run build`, start command `npm start`, health check path `/api/health`, and
+**Auto-Deploy Off**. API deploys do not disable auto-deploy; leaving it on would let a later push
+deploy code outside the release gate. A failed build or start keeps the previous instance serving,
+and the free tier sleeps after idle while the in-memory cache resets on restart.
+
+See [Release Management](../docs/release-management.md) for the release flow and recovery, and the
+frontend's existing loading and degraded states for the accepted cold-start behavior.
+
 ## Release dependency
 
 Use of the provider's terms, attribution mark, artwork, caching, and rate
