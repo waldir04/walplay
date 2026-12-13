@@ -32,9 +32,11 @@ const routeByKind = (kind: PageKind): AppRoute => {
   return route
 }
 
-const contentRoute = (kind: PageKind, path?: string): RouteObject => {
+const contentRoute = (kind: PageKind, path?: string, requiresReadiness = true): RouteObject => {
   const route = routeByKind(kind)
-  const element = <RouteContent importer={pageImporters[kind]} />
+  const element = (
+    <RouteContent importer={pageImporters[kind]} requiresReadiness={requiresReadiness} />
+  )
   const shared = {
     element,
     handle: { titleKey: route.titleKey },
@@ -43,9 +45,14 @@ const contentRoute = (kind: PageKind, path?: string): RouteObject => {
   return path === undefined ? { index: true, ...shared } : { path, ...shared }
 }
 
-const catalogRoute = (kind: PageKind, path: string, titleKey: string): RouteObject => ({
+const catalogRoute = (
+  kind: PageKind,
+  path: string,
+  titleKey: string,
+  requiresReadiness = true
+): RouteObject => ({
   path,
-  element: <RouteContent importer={pageImporters[kind]} />,
+  element: <RouteContent importer={pageImporters[kind]} requiresReadiness={requiresReadiness} />,
   handle: { titleKey },
 })
 
@@ -73,7 +80,7 @@ export const appRouteObjects: RouteObject[] = [
         errorElement: <RouteRenderError />,
         children: [
           contentRoute('home'),
-          contentRoute('settings', 'settings'),
+          contentRoute('settings', 'settings', false),
           {
             path: 'browse',
             element: <Navigate to="/browse/movies" replace />,
@@ -88,8 +95,8 @@ export const appRouteObjects: RouteObject[] = [
           },
           contentRoute('saved', 'saved/watchlist'),
           contentRoute('saved', 'saved/favorites'),
-          catalogRoute('catalog-not-found', 'browse/*', CATALOG_ROUTE_TITLES.notFound),
-          contentRoute('not-found', '*'),
+          catalogRoute('catalog-not-found', 'browse/*', CATALOG_ROUTE_TITLES.notFound, false),
+          contentRoute('not-found', '*', false),
         ],
       },
     ],

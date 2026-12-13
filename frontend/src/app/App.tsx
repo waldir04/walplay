@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { RouterProvider } from 'react-router'
 
+import { ReadinessProvider } from '@/entities/readiness'
 import { DocumentTitleProvider } from '@/shared/lib/documentTitle'
 
 import { createAppRouter } from './routing/routes'
@@ -11,9 +12,11 @@ export const App = () => {
 
   return (
     <QueryClientProvider>
-      <DocumentTitleProvider>
-        <RouterProvider router={router} />
-      </DocumentTitleProvider>
+      <ReadinessProvider>
+        <DocumentTitleProvider>
+          <RouterProvider router={router} />
+        </DocumentTitleProvider>
+      </ReadinessProvider>
     </QueryClientProvider>
   )
 }
