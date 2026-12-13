@@ -67,7 +67,7 @@ creates `frontend-vX.Y.Z`, and `.github/workflows/frontend-deploy.yml` checks ou
 verifies the published release, builds, and deploys `frontend/dist` to Cloudflare Workers Static
 Assets. A failed verification, build, or upload leaves the previous Worker version serving.
 
-`wrangler.jsonc` declares the assets-only Worker `walplay-frontend`, serves `./dist`, and uses
+`wrangler.jsonc` declares the assets-only Worker `walplay`, serves `./dist`, and uses
 `not_found_handling: "single-page-application"` so deep links fall back to `index.html`. Workers
 Builds stays disabled; the release workflow is the only deploy path.
 

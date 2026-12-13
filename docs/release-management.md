@@ -214,7 +214,7 @@ repository and must not be added to a workflow.
 
 ### Cloudflare
 
-- [ ] Create the Worker `walplay-frontend` (Workers Static Assets) and add the secrets
+- [ ] Create the Worker `walplay` (Workers Static Assets) and add the secrets
       `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` to the repository.
 - [ ] Disable Workers Builds so the release-gated workflow is the only deployment path.
 - [ ] Confirm the custom domain or Workers URL used for `FRONTEND_PRODUCTION_URL`.

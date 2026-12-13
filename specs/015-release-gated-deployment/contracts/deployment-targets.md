@@ -6,7 +6,7 @@
 
 ```jsonc
 {
-  "name": "walplay-frontend",
+  "name": "walplay",
   "compatibility_date": "2026-12-12",
   "assets": {
     "directory": "./dist",
