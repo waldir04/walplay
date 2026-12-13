@@ -76,6 +76,15 @@
       "description": "There is no content to show right now."
     }
   },
+  "readiness": {
+    "waking": {
+      "title": "Starting Walplay",
+      "body": "The free server sleeps after a few minutes of inactivity. We're waking it up; the first load can take up to a minute."
+    },
+    "failure": {
+      "message": "We couldn't start the app. Try again."
+    }
+  },
   "languages": {
     "en": "English",
     "es": "Español"

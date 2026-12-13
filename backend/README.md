@@ -56,6 +56,13 @@ provider fails, a labeled stale entry may be served until
 `meta.source = "stale-cache"`. No database or persisted storage is used; the
 cache is lost on restart.
 
+## Readiness probe
+
+The frontend uses the existing `GET /api/health` liveness endpoint as its
+cold-start readiness probe before starting backend-dependent page requests.
+The endpoint remains liveness-only, never calls the provider, and its request
+and response shape are unchanged by the frontend.
+
 ## Security verification
 
 Recorded checks:
