@@ -46,6 +46,8 @@ describe('SectionNav', () => {
     for (const link of screen.getAllByRole('link')) {
       expect(link.className).toContain('min-h-11')
       expect(link.className).toContain('focus-visible:outline-2')
+      expect(link.className).toContain('--motion-press-scale')
+      expect(link.className).toContain('motion-reduce:transform-none')
       expect(link).not.toHaveAttribute('title')
     }
     expect(screen.queryByRole('menu')).toBeNull()

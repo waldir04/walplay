@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -83,7 +83,7 @@ describe('YouTube disclosure dialog', () => {
     expect(screen.getByRole('tooltip')).toBeInTheDocument()
 
     await user.click(trigger)
-    expect(screen.queryByRole('tooltip')).toBeNull()
+    await waitFor(() => expect(screen.queryByRole('tooltip')).toBeNull())
     expect(root).toHaveAttribute('inert')
     root.remove()
   })

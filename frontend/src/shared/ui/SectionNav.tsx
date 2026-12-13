@@ -57,7 +57,7 @@ export const SectionNav = <T extends string>({
                 aria-current={isActive ? 'location' : undefined}
                 onClick={(event) => handleActivation(event, item.id)}
                 className={cn(
-                  'inline-flex min-h-11 items-center whitespace-nowrap rounded-control px-3 text-caption font-semibold transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none',
+                  'inline-flex min-h-11 items-center whitespace-nowrap rounded-control px-3 text-caption font-semibold transition-[color,background-color,transform] duration-[var(--motion-fast)] ease-[var(--motion-ease-standard)] active:[transform:scale(var(--motion-press-scale))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transform-none motion-reduce:transition-none',
                   isActive
                     ? 'bg-surface-raised text-primary underline underline-offset-4'
                     : 'text-text-muted hover:bg-surface-raised hover:text-text'

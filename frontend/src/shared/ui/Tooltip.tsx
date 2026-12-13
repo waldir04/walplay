@@ -1,7 +1,14 @@
 import { useLayoutEffect, useState } from 'react'
+import { AnimatePresence, m } from 'motion/react'
 import { createPortal } from 'react-dom'
 
 import { cn } from '@/shared/lib/cn'
+import { useReducedMotionPreference } from '@/shared/lib/motion/useReducedMotionPreference'
+import {
+  readMotionEasingCurve,
+  readMotionNumber,
+  readMotionTimeSeconds,
+} from '@/shared/lib/motion/motionTokens'
 
 export interface TooltipProps {
   readonly id: string
@@ -38,16 +45,19 @@ const positionFor = (anchor: HTMLElement): TooltipPosition => {
 }
 
 /**
- * Supplementary tooltip surface. It carries text only, never interactive
+ * Supplementary non-modal tooltip. It carries text only, never interactive
  * content, and is rendered in a body portal with fixed positioning so no
  * overflow, scroll container, or stacked surface can clip it.
  */
 export const Tooltip = ({ id, text, open, anchor, className }: TooltipProps) => {
   const [position, setPosition] = useState<TooltipPosition | null>(null)
+  const reducedMotion = useReducedMotionPreference()
+  const offset = readMotionNumber('--motion-overlay-offset')
+  const duration = reducedMotion ? 0 : readMotionTimeSeconds('--motion-fast')
+  const easing = readMotionEasingCurve()
 
   useLayoutEffect(() => {
     if (!open || anchor === null) {
-      setPosition(null)
       return undefined
     }
 
@@ -63,28 +73,51 @@ export const Tooltip = ({ id, text, open, anchor, className }: TooltipProps) => 
     }
   }, [anchor, open])
 
-  if (!open || position === null) {
-    return null
-  }
+  const TooltipElement = reducedMotion ? 'span' : m.span
+  const OffsetElement = reducedMotion ? 'span' : m.span
 
   return createPortal(
-    <span
-      role="tooltip"
-      id={id}
-      style={{
-        position: 'fixed',
-        left: `${position.left}px`,
-        top: `${position.top}px`,
-        transform: `translate(-50%, ${position.placement === 'above' ? '-100%' : '0'})`,
-        zIndex: 60,
-      }}
-      className={cn(
-        'pointer-events-none w-max max-w-56 rounded-control border border-border-strong bg-surface-raised px-2 py-1 text-caption font-normal text-text shadow-md transition-opacity duration-150 ease-out motion-reduce:transition-none',
-        className
-      )}
-    >
-      {text}
-    </span>,
+    <AnimatePresence>
+      {open && position !== null ? (
+        <TooltipElement
+          role="tooltip"
+          id={id}
+          {...(reducedMotion
+            ? {}
+            : {
+                initial: { opacity: 0 },
+                animate: { opacity: 1 },
+                exit: { opacity: 0 },
+                transition: { duration, ease: easing },
+              })}
+          style={{
+            position: 'fixed',
+            left: `${position.left}px`,
+            top: `${position.top}px`,
+            transform: `translate(-50%, ${position.placement === 'above' ? '-100%' : '0'})`,
+            zIndex: 60,
+          }}
+          className={cn(
+            'pointer-events-none w-max max-w-56 rounded-control border border-border-strong bg-surface-raised px-2 py-1 text-caption font-normal text-text shadow-md motion-reduce:transition-none',
+            className
+          )}
+        >
+          <OffsetElement
+            className="block"
+            {...(reducedMotion
+              ? {}
+              : {
+                  initial: { y: position.placement === 'above' ? offset : -offset },
+                  animate: { y: 0 },
+                  exit: { y: position.placement === 'above' ? offset : -offset },
+                  transition: { duration, ease: easing },
+                })}
+          >
+            {text}
+          </OffsetElement>
+        </TooltipElement>
+      ) : null}
+    </AnimatePresence>,
     document.body
   )
 }

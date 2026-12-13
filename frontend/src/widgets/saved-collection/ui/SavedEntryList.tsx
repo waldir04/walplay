@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { entryIdentity, SAVED_BATCH_SIZE, SAVED_LIST_LABEL_KEY } from '@/entities/saved-library'
 import type { CollectionId, SavedEntry, SavedLibraryStore } from '@/entities/saved-library'
 import { PAGE_HEADING_ID } from '@/shared/lib/domIds'
-import { Button, LiveRegion } from '@/shared/ui'
+import { Button, LiveRegion, Reveal } from '@/shared/ui'
 
 import type { SavedEntryView } from '../model/savedEntryView'
 import { SavedEntryCard } from './SavedEntryCard'
@@ -62,32 +62,34 @@ export const SavedEntryList = ({
 
   return (
     <div className="flex flex-col gap-3">
-      <ul aria-label={t(SAVED_LIST_LABEL_KEY[collection])} className="flex flex-col gap-3">
-        {entries.map((entry, index) => {
-          const identity = entryIdentity(entry)
-          return (
-            <li key={identity}>
-              <SavedEntryCard
-                entry={entry}
-                collection={collection}
-                view={viewByIdentity.get(identity)}
-                store={store}
-                onAnnounce={setAnnouncement}
-                onRemoveStart={() => {
-                  pendingFocusIndex.current = index
-                }}
-                removeButtonRef={(node) => {
-                  if (node === null) {
-                    actionRefs.current.delete(identity)
-                    return
-                  }
-                  actionRefs.current.set(identity, node)
-                }}
-              />
-            </li>
-          )
-        })}
-      </ul>
+      <Reveal revealKey={`saved:${collection}`}>
+        <ul aria-label={t(SAVED_LIST_LABEL_KEY[collection])} className="flex flex-col gap-3">
+          {entries.map((entry, index) => {
+            const identity = entryIdentity(entry)
+            return (
+              <li key={identity}>
+                <SavedEntryCard
+                  entry={entry}
+                  collection={collection}
+                  view={viewByIdentity.get(identity)}
+                  store={store}
+                  onAnnounce={setAnnouncement}
+                  onRemoveStart={() => {
+                    pendingFocusIndex.current = index
+                  }}
+                  removeButtonRef={(node) => {
+                    if (node === null) {
+                      actionRefs.current.delete(identity)
+                      return
+                    }
+                    actionRefs.current.set(identity, node)
+                  }}
+                />
+              </li>
+            )
+          })}
+        </ul>
+      </Reveal>
       {hasMore ? (
         <div>
           <Button variant="secondary" onClick={handleShowMore}>

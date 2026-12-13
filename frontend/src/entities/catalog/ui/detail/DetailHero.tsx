@@ -38,7 +38,7 @@ export const DetailHero = ({
           sizes="100vw"
           alt=""
           aria-hidden="true"
-          loading="lazy"
+          priority
           decoding="async"
           className="absolute inset-0 h-full w-full object-cover opacity-20"
           fallback={null}
@@ -76,7 +76,7 @@ export const DetailHero = ({
             sizes="(min-width: 768px) 224px, 60vw"
             alt=""
             aria-hidden="true"
-            loading="lazy"
+            priority
             decoding="async"
             className="aspect-[2/3] w-full rounded-control border border-border object-cover"
             fallback={<PosterFallback title={detail.title} mediaTypeLabel={mediaTypeLabel} />}

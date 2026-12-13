@@ -35,7 +35,7 @@ export const SeasonSelector = ({
                 aria-label={t('detail.a11y.seasonControl', { number: season.number })}
                 onClick={() => onSelectSeason(season.number)}
                 className={cn(
-                  'flex min-h-11 min-w-11 flex-col items-start justify-center whitespace-nowrap rounded-control border px-3 py-1.5 text-caption transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none',
+                  'flex min-h-11 min-w-11 flex-col items-start justify-center whitespace-nowrap rounded-control border px-3 py-1.5 text-caption transition-colors duration-[var(--motion-fast)] ease-[var(--motion-ease-standard)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none',
                   selectionSurfaceClasses(
                     isSelected,
                     'border-border bg-surface text-text hover:bg-surface-raised'

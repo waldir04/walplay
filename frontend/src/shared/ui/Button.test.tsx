@@ -49,4 +49,14 @@ describe('Button', () => {
 
     expect(screen.getByRole('button').className).toContain('focus-visible:outline-2')
   })
+
+  it('uses the tokenized press contract with reduced-motion fallbacks', () => {
+    render(<Button>Press</Button>)
+    const button = screen.getByRole('button')
+
+    expect(button.className).toContain('--motion-press-scale')
+    expect(button.className).toContain('--motion-fast')
+    expect(button.className).toContain('motion-reduce:transform-none')
+    expect(button.className).toContain('motion-reduce:transition-none')
+  })
 })

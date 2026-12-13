@@ -41,6 +41,8 @@ describe('CatalogSectionPreview', () => {
     expect(await screen.findByRole('heading', { level: 2, name: 'Popular' })).toBeInTheDocument()
     const list = screen.getByRole('list', { name: 'Popular' })
     expect(list).toBeInTheDocument()
+    expect(list).toHaveAttribute('data-reveal')
+    expect(list).toHaveAttribute('data-reveal-stagger')
     const items = screen.getAllByRole('listitem')
     expect(items[0]).toHaveTextContent('Fight Club')
     expect(items[1]).toHaveTextContent('Arrival')

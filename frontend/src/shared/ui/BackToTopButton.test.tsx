@@ -1,4 +1,5 @@
-import { screen } from '@testing-library/react'
+import { useState } from 'react'
+import { screen, waitForElementToBeRemoved } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -36,6 +37,28 @@ describe('BackToTopButton', () => {
 
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' })
     expect(document.activeElement).toBe(document.getElementById('page-heading'))
+  })
+
+  it('exits with presence when hidden and preserves safe-area insets', async () => {
+    const user = userEvent.setup()
+    const Toggle = () => {
+      const [visible, setVisible] = useState(true)
+      return (
+        <div>
+          <button type="button" onClick={() => setVisible(false)}>
+            Hide
+          </button>
+          <BackToTopButton visible={visible} labelKey="catalog.actions.backToTop" />
+        </div>
+      )
+    }
+    await renderWithProviders(<Toggle />)
+
+    const button = screen.getByRole('button', { name: 'Back to top' })
+    expect(button.className).toContain('safe-area-inset-bottom')
+
+    await user.click(screen.getByRole('button', { name: 'Hide' }))
+    await waitForElementToBeRemoved(() => screen.queryByRole('button', { name: 'Back to top' }))
   })
 
   it('uses an immediate change when reduced motion is preferred', async () => {

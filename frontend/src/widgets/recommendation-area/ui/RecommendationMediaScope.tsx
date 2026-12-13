@@ -33,7 +33,7 @@ export const RecommendationMediaScope = ({ value, onChange }: RecommendationMedi
               aria-pressed={selected}
               onClick={() => onChange(option)}
               className={cn(
-                'inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-control border px-4 py-2 font-semibold transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none',
+                'inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-control border px-4 py-2 font-semibold transition-colors duration-[var(--motion-fast)] ease-[var(--motion-ease-standard)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none',
                 selected
                   ? 'border-primary bg-primary text-text-inverse'
                   : 'border-border-strong bg-surface text-text hover:bg-surface-raised'

@@ -27,5 +27,8 @@ describe('CatalogCard interactive targets', () => {
     expect(text).toContain('Movies')
     expect(text).toContain('1999')
     expect(text).toContain('8.4 / 10')
+    const link = screen.getByRole('link')
+    expect(link.className).toContain('focus-visible:outline-2')
+    expect(link.className).toContain('focus-visible:[transform:translateY')
   })
 })

@@ -6,6 +6,7 @@ import type { InitialEntry } from 'react-router'
 import type { QueryClient } from '@tanstack/react-query'
 
 import { i18n } from '@/app/i18n'
+import { MotionProvider } from '@/app/providers/MotionProvider'
 import { QueryClientProvider, createQueryClient } from '@/app/providers/QueryClientProvider'
 import type { SupportedLocaleCode } from '@/shared/config/constants'
 
@@ -25,7 +26,9 @@ export const renderWithProviders = async (
   return render(
     <I18nextProvider i18n={i18n}>
       <QueryClientProvider client={queryClient}>
-        <MemoryRouter initialEntries={options.initialEntries ?? ['/']}>{ui}</MemoryRouter>
+        <MotionProvider>
+          <MemoryRouter initialEntries={options.initialEntries ?? ['/']}>{ui}</MemoryRouter>
+        </MotionProvider>
       </QueryClientProvider>
     </I18nextProvider>
   )

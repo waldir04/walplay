@@ -35,7 +35,7 @@ describe('accessibility', () => {
     await screen.findByRole('heading', { level: 1 })
 
     await user.click(screen.getByRole('button', { name: 'Open navigation menu' }))
-    expect(document.querySelector('dialog')).toHaveAttribute('open')
+    expect(screen.getByRole('dialog')).toHaveAttribute('aria-modal', 'true')
 
     const results = await runAxe(container)
     expect(criticalOrSerious(results.violations)).toEqual([])

@@ -48,6 +48,10 @@ describe('PrimaryNavigation', () => {
 
     const homeLink = screen.getByRole('link', { name: 'Home' })
     expect(homeLink).not.toHaveAttribute('aria-current')
+    const inactiveIndicator = homeLink.querySelector('[aria-hidden="true"]')
+    expect(inactiveIndicator).not.toBeNull()
+    expect(inactiveIndicator?.className).toContain('absolute')
+    expect(inactiveIndicator?.className).toContain('opacity-0')
   })
 
   it('provides at least 44px navigation targets', async () => {

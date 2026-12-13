@@ -3,6 +3,7 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
+import { runAxe } from '@/test/axe'
 import { renderWithProviders } from '@/test/renderWithProviders'
 
 import { Dialog } from './Dialog'
@@ -103,6 +104,14 @@ describe('Dialog', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(onClose).toHaveBeenCalledTimes(2)
     expect(trigger).toHaveFocus()
+  })
+
+  it('has no accessibility violations while open', async () => {
+    const user = userEvent.setup()
+    await renderWithProviders(<Harness />)
+    await user.click(screen.getByRole('button', { name: 'Open disclosure' }))
+
+    expect(await runAxe(screen.getByRole('dialog'))).toHaveNoViolations()
   })
 
   it('removes the dialog content from the DOM while closed', async () => {

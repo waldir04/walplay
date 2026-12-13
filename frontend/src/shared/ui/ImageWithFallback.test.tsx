@@ -88,6 +88,54 @@ describe('ImageWithFallback', () => {
     expect(image).toHaveAttribute('data-image-state', 'loading')
   })
 
+  it('arms a below-the-fold fade only after layout and completes on load', async () => {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+      top: 2000,
+      bottom: 2200,
+      left: 0,
+      right: 100,
+      width: 100,
+      height: 200,
+      x: 0,
+      y: 2000,
+      toJSON: () => ({}),
+    })
+    await renderWithProviders(
+      <ImageWithFallback
+        src="https://image.example.test/poster.jpg"
+        alt=""
+        fallback={<Fallback />}
+      />
+    )
+
+    const image = document.querySelector('img') as HTMLImageElement
+    expect(image).toHaveAttribute('data-image-armed', 'true')
+    expect(image.className).toContain('opacity-0')
+
+    fireEvent.load(image)
+    expect(image).toHaveAttribute('data-image-state', 'loaded')
+    expect(image.className).toContain('opacity-100')
+    ;(
+      HTMLElement.prototype.getBoundingClientRect as unknown as { mockRestore?: () => void }
+    ).mockRestore?.()
+  })
+
+  it('never fades or lazy-loads a priority image', async () => {
+    await renderWithProviders(
+      <ImageWithFallback
+        priority
+        src="https://image.example.test/poster.jpg"
+        alt=""
+        fallback={<Fallback />}
+      />
+    )
+
+    const image = document.querySelector('img') as HTMLImageElement
+    expect(image).toHaveAttribute('loading', 'eager')
+    expect(image).toHaveAttribute('fetchpriority', 'high')
+    expect(image).not.toHaveAttribute('data-image-armed')
+  })
+
   it('renders the fallback immediately when no source is supplied', async () => {
     await renderWithProviders(
       <ImageWithFallback src={undefined} alt="" fallback={<Fallback named />} />

@@ -154,7 +154,7 @@ export const CatalogSectionPreview = ({
               })}
             </p>
           ) : null}
-          <CatalogGrid label={sectionLabel}>
+          <CatalogGrid label={sectionLabel} revealKey={`browse:${mediaType}:${capability.id}`}>
             {items.map((item) => (
               <li key={item.id}>
                 <CatalogCard item={item} />
