@@ -20,6 +20,6 @@
   ],
   "packages": {
     "frontend": { "component": "frontend", "release-as": "1.0.0" },
-    "backend": { "component": "backend", "release-as": "1.0.0" }
+    "backend": { "component": "backend" }
   }
 }
