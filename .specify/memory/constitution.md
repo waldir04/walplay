@@ -1,20 +1,34 @@
 <!--
 Sync Impact Report
 ==================
-Version change: 1.3.0 → 1.4.0
-Bump rationale: MINOR. Principle V now states the persistence boundary explicitly: a repository
-layer is required for persisted data, while a feature with no persistence uses
-`routes → controllers → services → provider adapters` and MUST NOT introduce an empty repository
-or an unused database. This removes the ambiguity that forced feature 002 to record a
-"justified deviation" from a non-negotiable principle.
+Version change: 1.4.0 → 2.0.0
+Bump rationale: MAJOR. This amendment relaxes existing non-negotiable rules to approve the
+"Motion Experience" system. It replaces the fixed 150/160 ms limit with a category-and-range
+framework for functional motion and narrows the absolute prohibition of decorative animation so
+that bounded functional motion is allowed. It also approves the runtime dependency `motion` 15
+(`motion/react`). These are backward-incompatible redefinitions of existing constraints.
 
 Modified principles:
-- V. Backend Architecture and Modular Design: added the persistence-boundary clarification for
-  features with no persistence; the mandatory repository step is unchanged for persisted data.
+- VII. Styling, Design Tokens, and Visual Consistency: "minimal" motion now references the
+  Visual Identity §1 definition; its reduced-motion and skeleton requirements are preserved.
+- XXI. Technology Stack Governance and Dependency Discipline: records the written justification
+  for the approved `motion` dependency; the discipline rules themselves are unchanged.
 
 Modified sections:
-- Known-gaps register updated for feature 001 completion and the resolved TMDB provider decision;
-  heading and technology version references updated to 1.4.0.
+- Visual Identity §1 (Personality and Visual Direction): retains the decorative-motion
+  prohibition and defines "minimal motion" as no decorative or attention-seeking motion;
+  functional motion under §5 is permitted and MUST NOT be the only way information is conveyed.
+- Visual Identity §5 (Motion, States, and Micro-interactions): replaces the frozen 150/160 ms
+  rules with permitted motion categories and ranges; names the required motion tokens
+  (`--motion-fast`, `--motion-enter`, `--motion-reveal`, `--motion-stagger-step`,
+  `--motion-ease-standard`); keeps canonical values in `@theme` with non-normative default
+  guidance; permits verified non-layout properties beyond opacity and transform and scopes the
+  box-shadow exception; scopes functional progress to inline actions and mutations while
+  preserving Principle VII skeletons; classifies value tuning, new recipes, range changes, and new
+  categories; and defines direct manipulation feedback and the motion review process.
+- Technology Stack: adds `motion` 15 via `motion/react`, limits it to approved motion categories,
+  and states that `react-motion` is not approved.
+- Known-gaps register: version reference updated to 2.0.0.
 
 Added sections:
 - None.
@@ -23,8 +37,9 @@ Removed sections:
 - None.
 
 Follow-up TODOs:
-- None. The no-persistence clarification applies only to features that read or write no persisted
-  data; any feature that introduces persistence MUST include repositories.
+- None. Product overview and existing specifications were reviewed; no obsolete citation
+  requires modification. Existing motion tests remain a contract and MUST be updated
+  deliberately when the feature is implemented.
 -->
 
 # Walplay Constitution
@@ -325,7 +340,8 @@ Layout and interaction:
   contained region recorded as an explicit constitutional exception.
 - Interactive targets MUST be at least 24 by 24 CSS pixels. Primary controls and row actions
   MUST be at least 44 by 44 CSS pixels, matching the shared implementation.
-- Motion MUST be minimal and MUST respect `prefers-reduced-motion`.
+- Motion MUST be minimal as defined in Visual Identity §1 and MUST respect
+  `prefers-reduced-motion`.
 
 Mandatory asynchronous UX states: every asynchronous surface MUST implement all of the
 following.
@@ -883,6 +899,24 @@ is closed.
   version upgrades, replacements, or removals require a constitutional amendment.
 - Frontend and backend MUST remain independently deployable.
 
+Recorded dependency justification: `motion` 15 (`motion/react`)
+
+- Need: orchestrates scroll reveals, stagger, hero sequencing, and presence transitions while
+  centralizing the reduced-motion policy. This is the approved motion system in Visual Identity
+  §5.
+- Alternatives considered: native CSS plus `IntersectionObserver`; native
+  `animation-timeline: view()` (rejected because of Baseline availability risk);
+  `react-spring`; the older `react-motion` package (rejected: unmaintained and incompatible with
+  React 19); and no animation (rejected as insufficient for the approved UX goal).
+- Bundle and performance: import only the APIs used; evaluate `LazyMotion`/`m` if the bundle
+  budget requires it; measure in a production build; animate only `transform` and `opacity`.
+- License: MIT.
+- Security: client-side only; no network access, no `eval`, and no storage.
+- Constitutional fit: integrates through `MotionConfig reducedMotion="user"` and the centralized
+  motion tokens. The dependency serves the approved motion categories, and new recipes within
+  those categories are governed by the motion review process rather than by a constitutional
+  amendment.
+
 ## Additional Constraints and Technology Standards
 
 ### Visual Identity and Design System (Walday Dark UI / Calm Tech Dark)
@@ -900,8 +934,12 @@ wins.
 - The interface MUST feel restful on the eyes, crisp without harsh pure black, and highly
   scannable.
 - `#000000` MUST NOT be used as the canvas or as a primary surface color.
-- Heavy shadows, glossy effects, unrelated gradients, and decorative animation MUST NOT be
-  introduced.
+- Heavy shadows, glossy effects, unrelated gradients, decorative animation, parallax, glow, neon
+  treatments, marquees, and logo animation MUST NOT be introduced.
+- "Minimal motion" means no decorative or attention-seeking motion. Bounded functional motion
+  defined in §5 (Motion, States, and Micro-interactions) is permitted and MUST NOT be classified
+  as decorative animation. Motion MUST NOT be the only way to communicate information; every
+  state, meaning, and status MUST also be conveyed through text, an icon, or another static means.
 - Entertainment content MAY be visually prominent through artwork, typography hierarchy, and
   spacing. It MUST NOT be achieved through new hues, neon effects, or unrelated decoration.
 - The brand logo MUST be the shared Walday W monogram with the `Walplay` wordmark, as defined
@@ -998,11 +1036,93 @@ Palette rules:
 
 #### 5. Motion, States, and Micro-interactions
 
-- Interactive state transitions MUST use `150ms ease-out`. Entrance transitions, such as a
-  navigation drawer, MUST NOT exceed `160ms ease-out`.
+Motion is a functional, token-driven system. This constitution defines permitted categories,
+ranges, and the approval process. Canonical duration, easing, offset, and scale values live in the
+`@theme` motion tokens, which remain the single source of truth for implementation. The
+constitution MUST NOT duplicate per-component values.
+
+Required motion token names are `--motion-fast`, `--motion-enter`, `--motion-reveal`,
+`--motion-stagger-step`, and `--motion-ease-standard`. Their canonical values live in the
+`@theme` block and MUST fall within the permitted ranges below.
+
+Permitted motion categories:
+
+- Micro-interaction
+- Overlay entrance
+- Section reveal
+- Stagger
+- Hero sequence
+- Route transition
+- Functional progress indication
+
+Permitted ranges and default guidance:
+
+| Dimension | Permitted range | Default guidance |
+|---|---|---|
+| Interaction duration | 100ms–200ms | 150ms ease-out |
+| Overlay entrance | 120ms–200ms | 160ms ease-out |
+| Section reveal | 250ms–450ms | 300ms–400ms |
+| Stagger step | 20ms–50ms | 30ms–40ms |
+| Stagger count and spread | max 6 items, max 180ms spread | max 4 items, max 140ms |
+| Route transition | 150ms–250ms | 160ms–200ms |
+| Standard easing | ease-out family | cubic-bezier(0.2, 0, 0, 1) |
+| Hover lift | 1px–4px | 2px |
+| Overlay offset | 4px–12px | 8px |
+| Reveal offset | 8px–24px | 16px |
+| Reveal scale | 0.98–1 | 0.99 |
+| Image zoom | 1.01–1.05 | 1.03 |
+| Press scale | 0.96–0.99 | 0.98 |
+| Icon pop | 1.04–1.12 | 1.08 |
+
+The "Default guidance" column is non-normative. The `@theme` motion tokens are the canonical
+implementation values and MUST fall within the permitted ranges. Changing a value within a
+permitted range requires neither an ADR nor a constitutional amendment.
+
+Stagger MUST stop at whichever limit is reached first: the item count, the per-step duration, or
+the maximum spread.
+
+Motion rules:
+
+- Interaction SHOULD use the fast token; overlay entrances SHOULD use the enter token; reveals
+  SHOULD use the reveal token. Values MUST stay within the permitted ranges.
+- Only properties that do not cause layout may animate. Opacity and transform are the default.
+  Filter, clip-path, and stroke-dashoffset MAY animate only when performance is verified.
+  Animating width, height, margin, padding, top, left, or any property that causes layout shift is
+  prohibited. As a narrow exception, box-shadow MAY animate for subtle elevation when borders
+  alone are insufficient and performance is verified.
+- `prefers-reduced-motion: reduce` MUST deliver the final state immediately; scroll behavior MUST
+  fall back to auto; no essential information may depend on motion.
+- The first render MUST be visible. The hidden state MUST be armed only on the client after a
+  layout effect; content MUST NOT be hidden by default in CSS.
+- Reveals MUST play once. They MUST be skipped for a hash target, history restore, reduced
+  motion, and sections already visible.
+- Hover emphasis MUST apply only within `(hover: hover) and (pointer: fine)`. Focus and touch
+  MUST have parity, and hover MUST never be the only access path.
+- Stagger MUST apply only to the initial reveal, never to data refreshes or every keystroke.
+- The logo MUST NOT be animated.
+- Attention-seeking or decorative motion is prohibited: parallax, marquee, autoplay of motion
+  or rotating content, scroll hijacking, logo animation, infinite loops, and layout animation.
+  Decorative or attention-seeking rotation is prohibited. As a narrow exception to the
+  infinite-loop rule, a functional, reduced-motion-safe progress indication MAY be used for an
+  inline action or mutation when a skeleton cannot express the operation. Initial asynchronous
+  surface loading MUST still use a skeleton as defined in Principle VII; a spinner or loose
+  "Loading..." text remains unacceptable there.
+- Overshoot or elastic easing is not a default. It MAY be approved only for direct manipulation
+  feedback through the motion review process and MUST remain subtle.
+- "Direct manipulation feedback" means continuous feedback for drag, slider, or toggle gestures.
+  The "motion review process" is the ADR, design, accessibility, and performance review required
+  for a new recipe.
+- A new recipe or pattern within an approved category requires an ADR, design review,
+  accessibility verification, performance measurement, and tests. Changing a value within a
+  permitted range does not. A constitutional amendment is required to change a permitted range,
+  add a new motion category, change the reduced-motion or accessibility guarantees, change
+  performance constraints, or change this approval process.
+- Existing motion tests are a contract. They MUST be updated deliberately and MUST NOT be
+  silenced. Functional progress indication may require a deliberate test update.
+
+Other state rules:
+
 - Hover emphasis on interactive rows MAY use `primary` at 50% opacity on the border.
-- All motion MUST respect `prefers-reduced-motion`; reduced-motion users MUST receive the same
-  state changes without essential animation, and scroll behavior MUST fall back to `auto`.
 - The shared `:focus-visible` treatment is a `2px` solid `focus` outline with a `2px` offset.
   A component MAY substitute an equivalent `2px` ring when an outline would be clipped, but it
   MUST NOT remove or reduce the visible focus indication.
@@ -1112,7 +1232,7 @@ export const WalplayLogo = ({ className = '', showText = true }: WalplayLogoProp
 
 ### Technology Stack and Architectural Boundaries
 
-The following stack is approved as of version 1.4.0 of this constitution. Versions indicate the
+The following stack is approved as of version 2.0.0 of this constitution. Versions indicate the
 approved major line; routine minor and patch updates within it do not require an amendment.
 
 | Area | Approved technology | Notes |
@@ -1121,6 +1241,7 @@ approved major line; routine minor and patch updates within it do not require an
 | Language | TypeScript 5 | Strict settings everywhere (Principle II) |
 | Build tool | Vite | |
 | Styling | Tailwind CSS 4 via `@tailwindcss/vite` | `@theme` is the only token source |
+| Animation | `motion` 15 via `motion/react` | Only motion categories approved in Visual Identity §5; native CSS remains preferred for simple micro-interactions |
 | Routing | React Router 7 | Routing structure aligned with FSD |
 | Server state | TanStack Query | Exclusive server-state mechanism (Principle XVIII) |
 | Validation | Zod | HTTP, storage, environment, and external API boundaries |
@@ -1138,6 +1259,11 @@ approved major line; routine minor and patch updates within it do not require an
 | Content metadata providers | Deferred | Provider adapters only (Principle XX) |
 | Streaming availability providers | Deferred | Provider adapters only; authorization and terms verified |
 | Video playback | Deferred | Documented, authorized mechanisms only; feasibility required |
+
+The approved animation dependency is `motion` (imported through `motion/react`). The older
+`react-motion` package is NOT approved: it is unmaintained and incompatible with React 19.
+`motion` MUST be used only for the motion categories approved in Visual Identity §5, and native
+CSS remains preferred for simple micro-interactions.
 
 Architectural boundaries:
 
@@ -1403,7 +1529,7 @@ The constitution uses semantic versioning:
   priority over cosmetic compliance.
 - Deviations MUST be recorded in the known-gaps register below or in an ADR until resolved.
 
-### Known-gaps register (as of 1.4.0)
+### Known-gaps register (as of 2.0.0)
 
 These gaps are tracked, not accepted as compliant behavior. Each MUST be closed when the
 affected area is touched.
@@ -1424,4 +1550,4 @@ affected area is touched.
 The constitution evolves as the project matures, but every change MUST preserve its role as a
 consistent engineering standard.
 
-**Version**: 1.4.0 | **Ratified**: 2026-11-18 | **Last Amended**: 2026-11-22
+**Version**: 2.0.0 | **Ratified**: 2026-11-18 | **Last Amended**: 2026-12-13
