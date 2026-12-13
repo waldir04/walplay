@@ -34,7 +34,9 @@ describe('TrailerSection motion', () => {
     stubMeasuredWidth(800)
     const { container } = await renderAvailable()
 
-    const transitional = Array.from(container.querySelectorAll('.transition-colors'))
+    const transitional = Array.from(
+      container.querySelectorAll<HTMLElement>('[class*="--motion-fast"]')
+    )
     expect(transitional.length).toBeGreaterThan(0)
     expect(
       transitional.every((element) => element.className.includes('motion-reduce:transition-none'))

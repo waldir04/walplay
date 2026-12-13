@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { CollectionId, SavedLibraryStore, SavedSnapshotInput } from '@/entities/saved-library'
 import { SAVED_ACTION_KEYS } from '@/entities/saved-library'
 import { BookmarkIcon, CircleIconControl, HeartIcon, LiveRegion } from '@/shared/ui'
+import { useChangePop } from '@/shared/lib/motion/useChangePop'
 
 import { useSavedTitleControls } from '../model/useSavedTitleControls'
 
@@ -46,6 +47,7 @@ export const SaveToListIconControl = ({
   const actionKeys = SAVED_ACTION_KEYS[collection]
   const visibleKey = controls.isSaved ? actionKeys.remove : actionKeys.add
   const accessibleKey = controls.isSaved ? actionKeys.a11yRemove : actionKeys.a11yAdd
+  const popping = useChangePop(controls.isSaved)
 
   return (
     <>
@@ -54,11 +56,16 @@ export const SaveToListIconControl = ({
         label={t(accessibleKey, { title })}
         tooltip={t(visibleKey)}
         icon={
-          collection === 'watchlist' ? (
-            <BookmarkIcon fill={controls.isSaved ? 'currentColor' : 'none'} />
-          ) : (
-            <HeartIcon fill={controls.isSaved ? 'currentColor' : 'none'} />
-          )
+          <span
+            className={popping ? 'inline-flex motion-safe:animate-icon-pop' : 'inline-flex'}
+            data-pop={popping ? 'true' : 'false'}
+          >
+            {collection === 'watchlist' ? (
+              <BookmarkIcon fill={controls.isSaved ? 'currentColor' : 'none'} />
+            ) : (
+              <HeartIcon fill={controls.isSaved ? 'currentColor' : 'none'} />
+            )}
+          </span>
         }
         pressed={controls.isSaved}
         busy={controls.pending}

@@ -129,7 +129,7 @@ export const Carousel = ({
           aria-label={resolvedPreviousLabel}
           disabled={!bounds.canScroll || bounds.atStart}
           onClick={() => scrollByViewport('previous')}
-          className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-control border border-border-strong bg-surface text-text transition-colors duration-150 ease-out hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
+          className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-control border border-border-strong bg-surface text-text transition-[color,background-color,border-color,transform] duration-[var(--motion-fast)] ease-[var(--motion-ease-standard)] hover:bg-surface-raised active:[transform:scale(var(--motion-press-scale))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transform-none motion-reduce:transition-none"
         >
           <ChevronIcon direction="previous" />
         </button>
@@ -138,7 +138,7 @@ export const Carousel = ({
           aria-label={resolvedNextLabel}
           disabled={!bounds.canScroll || bounds.atEnd}
           onClick={() => scrollByViewport('next')}
-          className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-control border border-border-strong bg-surface text-text transition-colors duration-150 ease-out hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
+          className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-control border border-border-strong bg-surface text-text transition-[color,background-color,border-color,transform] duration-[var(--motion-fast)] ease-[var(--motion-ease-standard)] hover:bg-surface-raised active:[transform:scale(var(--motion-press-scale))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transform-none motion-reduce:transition-none"
         >
           <ChevronIcon direction="next" />
         </button>

@@ -2,17 +2,15 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
+import { runAxe } from '@/test/axe'
 import { installMatchMediaMock } from '@/test/matchMedia'
 import { renderApp } from '@/test/renderApp'
 
-const openMenu = async (): Promise<{ dialog: HTMLDialogElement; trigger: HTMLElement }> => {
+const openMenu = async (): Promise<{ dialog: HTMLElement; trigger: HTMLElement }> => {
   const user = userEvent.setup()
   const trigger = screen.getByRole('button', { name: 'Open navigation menu' })
   await user.click(trigger)
-  const dialog = document.querySelector('dialog')
-  if (!dialog) {
-    throw new Error('expected a dialog')
-  }
+  const dialog = screen.getByRole('dialog')
   return { dialog, trigger }
 }
 
@@ -26,7 +24,7 @@ describe('CompactMenu', () => {
 
     expect(trigger).toHaveAttribute('aria-expanded', 'true')
     expect(trigger).toHaveAttribute('aria-controls', dialog.id)
-    expect(dialog).toHaveAttribute('open')
+    expect(dialog).toHaveAttribute('aria-modal', 'true')
     expect(dialog).toHaveAttribute('aria-labelledby')
     expect(screen.getByRole('heading', { level: 2, name: 'Navigation' })).toBeInTheDocument()
   })
@@ -42,8 +40,9 @@ describe('CompactMenu', () => {
     )
     const first = focusables[0]
     const last = focusables.at(-1)
+    const firstNavigationItem = dialog.querySelector<HTMLElement>('nav a[href]')
 
-    expect(document.activeElement).toBe(first)
+    expect(document.activeElement).toBe(firstNavigationItem)
 
     last?.focus()
     fireEvent.keyDown(dialog, { key: 'Tab' })
@@ -62,9 +61,24 @@ describe('CompactMenu', () => {
     const { dialog, trigger } = await openMenu()
     fireEvent.keyDown(dialog, { key: 'Escape' })
 
-    expect(dialog).not.toHaveAttribute('open')
+    expect(screen.queryByRole('dialog')).toBeNull()
     expect(trigger).toHaveFocus()
     expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('has no accessibility violations and preserves touch and focus targets', async () => {
+    installMatchMediaMock(false)
+    renderApp(['/'])
+    await screen.findByRole('heading', { level: 1 })
+    const { dialog } = await openMenu()
+
+    expect(await runAxe(dialog)).toHaveNoViolations()
+    const navLinks = Array.from(dialog.querySelectorAll<HTMLElement>('nav a[href]'))
+    expect(navLinks.length).toBeGreaterThan(0)
+    for (const link of navLinks) {
+      expect(link.className).toContain('min-h-11')
+      expect(link.className).toContain('focus-visible:outline-2')
+    }
   })
 
   it('closes on route change', async () => {
@@ -73,11 +87,11 @@ describe('CompactMenu', () => {
     renderApp(['/'])
     await screen.findByRole('heading', { level: 1 })
 
-    const { dialog } = await openMenu()
+    await openMenu()
     await user.click(screen.getByRole('link', { name: 'Settings' }))
 
     await screen.findByRole('heading', { level: 1, name: 'Settings' })
-    await waitFor(() => expect(dialog).not.toHaveAttribute('open'))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   })
 
   it('closes when the viewport widens without leaving focus in a hidden control', async () => {
@@ -95,6 +109,6 @@ describe('CompactMenu', () => {
       expect(screen.queryByRole('button', { name: 'Open navigation menu' })).not.toBeInTheDocument()
     })
     expect(dialog.isConnected).toBe(false)
-    expect(document.activeElement?.closest('dialog')).toBeNull()
+    expect(document.activeElement?.closest('[role="dialog"]')).toBeNull()
   })
 })

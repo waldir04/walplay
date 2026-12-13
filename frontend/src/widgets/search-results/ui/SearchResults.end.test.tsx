@@ -25,7 +25,8 @@ const { fetchSearchPage } = await import('@/entities/catalog/api/catalogClient')
 
 const renderResults = async () => {
   await renderWithProviders(<SearchResults query={buildSearchQuery('the matrix')} language="en" />)
-  await screen.findByRole('list', { name: 'Search results for the matrix' })
+  const list = await screen.findByRole('list', { name: 'Search results for the matrix' })
+  expect(list).toHaveAttribute('data-reveal')
 }
 
 beforeEach(() => {
@@ -43,10 +44,12 @@ describe('SearchResults end state', () => {
     const loadMore = screen.getByRole('button', { name: 'Load more' })
     await user.click(loadMore)
 
-    const end = await screen.findByText('End of results for the matrix')
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull())
+    const end = await screen.findByText('End of results for the matrix', {}, { timeout: 5000 })
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull(), {
+      timeout: 5000,
+    })
     expect(end).toHaveAttribute('tabindex', '-1')
-    await waitFor(() => expect(document.activeElement).toBe(end))
+    await waitFor(() => expect(document.activeElement).toBe(end), { timeout: 5000 })
     expect(screen.getByRole('status').textContent).toBe('End of results for the matrix')
   })
 

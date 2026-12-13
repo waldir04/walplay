@@ -13,8 +13,10 @@ describe('CatalogCard', () => {
     const links = screen.getAllByRole('link')
     expect(links).toHaveLength(1)
     expect(links[0]).toHaveAccessibleName('Fight Club, Movies, 1999, 8.4 out of 10')
-    expect(links[0]).toHaveAttribute('href', '/browse/movies/title/d2wxOm1vdmllOjU1MA')
+    expect(links[0]!).toHaveAttribute('href', '/browse/movies/title/d2wxOm1vdmllOjU1MA')
     expect(container.querySelectorAll('a')).toHaveLength(1)
+    expect(links[0]!.className).toContain('--motion-hover-lift')
+    expect(links[0]!.className).toContain('motion-reduce:transform-none')
   })
 
   it('shows title, textual media type, year, rating, and genres', async () => {
@@ -38,7 +40,11 @@ describe('CatalogCard', () => {
     expect(image).toHaveAttribute('aria-hidden', 'true')
     expect(image?.getAttribute('srcset')).toContain('780w')
     expect(image?.className).toContain('aspect-[2/3]')
+    expect(image?.className).toContain('--motion-image-zoom')
+    expect(image?.className).toContain('group-focus-visible')
+    expect(image?.className).toContain('motion-reduce:transform-none')
     expect(image?.parentElement?.className).toContain('aspect-[2/3]')
+    expect(image?.parentElement?.className).toContain('overflow-hidden')
   })
 
   it('keeps the metadata below the poster left aligned by default', async () => {

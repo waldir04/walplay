@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import type { DetailCapabilities } from '@/shared/config/detailCapabilities'
 import { PAGE_HEADING_ID } from '@/shared/lib/domIds'
-import { BackToTopButton } from '@/shared/ui'
+import { BackToTopButton, Reveal } from '@/shared/ui'
 
 import type { Season, TitleDetail } from '@/entities/catalog'
 
@@ -120,43 +120,57 @@ export const TitleDetailView = ({
         </p>
       )}
 
-      <OverviewSection
-        detail={detail}
-        returnAction={returnAction}
-        capabilities={capabilities}
-        trailerEntry={trailerEntry === true ? { targetId: 'videos' } : undefined}
-      />
+      <Reveal revealKey="detail:overview">
+        <OverviewSection
+          detail={detail}
+          returnAction={returnAction}
+          capabilities={capabilities}
+          trailerEntry={trailerEntry === true ? { targetId: 'videos' } : undefined}
+        />
+      </Reveal>
 
-      {trailer === undefined ? null : trailer}
-      {availability === undefined ? null : availability}
+      {trailer === undefined ? null : <Reveal revealKey="detail:videos">{trailer}</Reveal>}
+      {availability === undefined ? null : (
+        <Reveal revealKey="detail:where-to-watch">{availability}</Reveal>
+      )}
 
       {seasonVisible && season !== undefined ? (
-        <SeasonEpisodesSection
-          seasons={season.seasons}
-          selectedSeason={season.selectedSeason}
-          onSelectSeason={season.onSelectSeason}
-          season={season.season}
-          announcement={season.announcement}
-          busy={season.busy}
-        />
+        <Reveal revealKey="detail:seasons">
+          <SeasonEpisodesSection
+            seasons={season.seasons}
+            selectedSeason={season.selectedSeason}
+            onSelectSeason={season.onSelectSeason}
+            season={season.season}
+            announcement={season.announcement}
+            busy={season.busy}
+          />
+        </Reveal>
       ) : null}
 
-      {creditsVisible && credits !== undefined ? <CreditsSection credits={credits} /> : null}
+      {creditsVisible && credits !== undefined ? (
+        <Reveal revealKey="detail:cast">
+          <CreditsSection credits={credits} />
+        </Reveal>
+      ) : null}
 
       {similarVisible && similar !== undefined ? (
-        <RelatedSection
-          sectionId="similar"
-          label={t('detail.sections.similar')}
-          related={similar}
-        />
+        <Reveal revealKey="detail:similar">
+          <RelatedSection
+            sectionId="similar"
+            label={t('detail.sections.similar')}
+            related={similar}
+          />
+        </Reveal>
       ) : null}
 
       {collectionVisible && collection !== undefined ? (
-        <RelatedSection
-          sectionId="collection"
-          label={t('detail.sections.collection')}
-          related={collection}
-        />
+        <Reveal revealKey="detail:collection">
+          <RelatedSection
+            sectionId="collection"
+            label={t('detail.sections.collection')}
+            related={collection}
+          />
+        </Reveal>
       ) : null}
 
       <ProviderMetadata popularity={detail.popularity} attribution={attribution} />

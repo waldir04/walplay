@@ -299,7 +299,7 @@ export const TrailerSection = ({
             type="button"
             onClick={handleRetry}
             disabled={state.retrying === true}
-            className="mt-3 inline-flex min-h-11 cursor-pointer items-center justify-center rounded-control border border-border-strong bg-surface px-4 py-2 font-semibold text-text transition-colors duration-150 ease-out hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
+            className="mt-3 inline-flex min-h-11 cursor-pointer items-center justify-center rounded-control border border-border-strong bg-surface px-4 py-2 font-semibold text-text transition-colors duration-[var(--motion-fast)] ease-[var(--motion-ease-standard)] hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
           >
             {t('detail.trailers.states.error.retry')}
           </button>

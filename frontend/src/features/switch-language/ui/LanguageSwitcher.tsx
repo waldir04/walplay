@@ -25,7 +25,7 @@ export const LanguageSwitcher = ({ groupLabel, helperText }: LanguageSwitcherPro
           {SUPPORTED_LOCALE_CODES.map((code) => (
             <label
               key={code}
-              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-control border border-border-strong bg-surface px-3 py-2 text-text transition-colors duration-150 ease-out hover:bg-surface-raised"
+              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-control border border-border-strong bg-surface px-3 py-2 text-text transition-colors duration-[var(--motion-fast)] ease-[var(--motion-ease-standard)] hover:bg-surface-raised"
             >
               <input
                 type="radio"

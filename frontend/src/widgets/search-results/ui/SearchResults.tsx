@@ -293,7 +293,7 @@ export const SearchResults = ({
             </div>
           ) : null}
 
-          <CatalogGrid label={collectionLabel}>
+          <CatalogGrid label={collectionLabel} revealKey="search-results">
             {items.map((item) => (
               <li key={item.id}>
                 <CatalogCard item={item} from={searchOrigin} />

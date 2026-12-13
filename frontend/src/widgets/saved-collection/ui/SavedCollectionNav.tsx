@@ -22,7 +22,7 @@ export const SavedCollectionNav = ({ activeCollection }: SavedCollectionNavProps
           key={collection}
           to={SAVED_COLLECTION_PATHS[collection]}
           aria-current={collection === activeCollection ? 'page' : undefined}
-          className="inline-flex min-h-11 items-center rounded-control border border-border-strong bg-surface px-4 py-2 font-semibold text-text transition-colors duration-150 ease-out hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus aria-[current=page]:border-primary aria-[current=page]:text-primary"
+          className="inline-flex min-h-11 items-center rounded-control border border-border-strong bg-surface px-4 py-2 font-semibold text-text transition-colors duration-[var(--motion-fast)] ease-[var(--motion-ease-standard)] hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus aria-[current=page]:border-primary aria-[current=page]:text-primary"
         >
           {t(SAVED_TITLE_KEY[collection])}
         </Link>
