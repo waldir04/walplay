@@ -74,11 +74,9 @@ describe('RecommendationArea guest scope', () => {
 
     await user.click(screen.getByRole('button', { name: 'How recommendations work' }))
     const dialog = screen.getByRole('dialog')
+    expect(dialog).toHaveTextContent('They do not use your saved lists or your activity.')
     expect(dialog).toHaveTextContent(
-      'Walplay does not use the titles you saved to choose these suggestions.'
-    )
-    expect(dialog).toHaveTextContent(
-      'You are browsing as a guest. Personalized recommendations are not available in guest mode.'
+      'You are in guest mode, so there are no personalized recommendations or personalization controls.'
     )
 
     expect(APP_ROUTES.every((route) => !/recommend/i.test(route.path))).toBe(true)

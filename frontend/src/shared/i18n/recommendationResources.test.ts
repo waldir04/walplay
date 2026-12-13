@@ -72,11 +72,11 @@ describe('recommendation localization resources', () => {
     expect(es.recommendations.explanation.noAi).toMatch(/inteligencia artificial/)
     expect(es.recommendations.explanation.noAi).toMatch(/perfil/)
 
-    expect(en.recommendations.explanation.savedTitles).toMatch(/does not use the titles you saved/)
-    expect(es.recommendations.explanation.savedTitles).toMatch(/no usa los títulos que guardaste/)
+    expect(en.recommendations.explanation.basis).toMatch(/saved lists/)
+    expect(es.recommendations.explanation.basis).toMatch(/listas guardadas/)
 
-    expect(en.recommendations.explanation.scope).toMatch(/guest/)
-    expect(es.recommendations.explanation.scope).toMatch(/invitado/)
+    expect(en.recommendations.explanation.basis).toMatch(/guest/)
+    expect(es.recommendations.explanation.basis).toMatch(/invitado/)
 
     expect(en.recommendations.explanation.retention).toMatch(/browser/)
     expect(en.recommendations.explanation.retention).toMatch(/clear browsing data/)
@@ -118,14 +118,7 @@ describe('recommendation localization resources', () => {
 
   it('retains every explanation body paragraph required for truthfulness', () => {
     for (const locale of [enNode, esNode]) {
-      for (const key of [
-        'explanation.basis',
-        'explanation.savedTitles',
-        'explanation.noAi',
-        'explanation.scope',
-        'explanation.retention',
-        'explanation.controls',
-      ]) {
+      for (const key of ['explanation.basis', 'explanation.noAi', 'explanation.retention']) {
         expect(readRecommendation(locale, key)?.trim().length ?? 0).toBeGreaterThan(0)
       }
     }

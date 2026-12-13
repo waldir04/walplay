@@ -26,11 +26,8 @@ export const RecommendationExplanation = () => {
       >
         <div className="flex max-w-prose flex-col gap-2 text-caption text-text-muted">
           <p>{t('recommendations.explanation.basis')}</p>
-          <p>{t('recommendations.explanation.savedTitles')}</p>
           <p>{t('recommendations.explanation.noAi')}</p>
-          <p>{t('recommendations.explanation.scope')}</p>
           <p>{t('recommendations.explanation.retention')}</p>
-          <p>{t('recommendations.explanation.controls')}</p>
         </div>
       </RecommendationExplanationDialog>
     </>

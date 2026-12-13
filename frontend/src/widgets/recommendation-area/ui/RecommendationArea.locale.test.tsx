@@ -75,10 +75,10 @@ describe('RecommendationArea localization', () => {
       'How these titles are chosen and what data Walplay uses.'
     )
     expect(dialog).toHaveTextContent(
-      'Walplay does not apply AI or machine learning to your activity and does not create a separate visitor profile.'
+      'Walplay does not apply AI or machine learning, and does not create a visitor profile.'
     )
     expect(dialog).toHaveTextContent(
-      'Walplay does not use the titles you saved to choose these suggestions.'
+      "These suggestions are the provider's popular titles and are not personalized."
     )
     expect(screen.getByRole('button', { name: 'Close the explanation' })).toBeInTheDocument()
     expectNoRawKeys()
@@ -125,9 +125,7 @@ describe('RecommendationArea localization', () => {
     expect(dialog).toHaveAccessibleDescription(
       'Cómo se eligen estos títulos y qué datos usa Walplay.'
     )
-    expect(
-      screen.getByText('Walplay no usa los títulos que guardaste para elegir estas sugerencias.')
-    ).toBeInTheDocument()
+    expect(screen.getByText(/No usan tus listas guardadas ni tu actividad/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Cerrar la explicación' })).toBeInTheDocument()
     expectNoRawKeys()
   })
