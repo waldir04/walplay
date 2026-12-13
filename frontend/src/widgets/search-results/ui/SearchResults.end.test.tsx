@@ -1,5 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { buildSearchQuery } from '@/entities/catalog'
@@ -38,18 +37,15 @@ describe('SearchResults end state', () => {
     vi.mocked(fetchSearchPage)
       .mockResolvedValueOnce(firstSearchPage())
       .mockResolvedValueOnce(finalSearchPage())
-    const user = userEvent.setup()
     await renderResults()
 
     const loadMore = screen.getByRole('button', { name: 'Load more' })
-    await user.click(loadMore)
+    fireEvent.click(loadMore)
 
-    const end = await screen.findByText('End of results for the matrix', {}, { timeout: 5000 })
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull(), {
-      timeout: 5000,
-    })
+    const end = await screen.findByText('End of results for the matrix')
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull())
     expect(end).toHaveAttribute('tabindex', '-1')
-    await waitFor(() => expect(document.activeElement).toBe(end), { timeout: 5000 })
+    await waitFor(() => expect(document.activeElement).toBe(end))
     expect(screen.getByRole('status').textContent).toBe('End of results for the matrix')
   })
 
