@@ -19,7 +19,7 @@
     { "type": "refactor", "section": "Code Refactoring", "hidden": true }
   ],
   "packages": {
-    "frontend": { "component": "frontend", "release-as": "1.0.0" },
-    "backend": { "component": "backend", "release-as": "1.0.0" }
+    "frontend": { "component": "frontend" },
+    "backend": { "component": "backend" }
   }
 }
