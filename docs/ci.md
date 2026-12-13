@@ -69,7 +69,8 @@ introduced and skip them. The jobs are independent and run in parallel.
 hyphens. Uppercase letters, underscores, spaces, empty segments, repeated or trailing
 hyphens, missing prefixes, and unsupported prefixes fail the job. Pushes to the integration
 branches `develop` and `main` are exempt, because they are merge targets rather than topic
-branches.
+branches. A pull request from `develop` to `main` is also exempt: it is the integration promotion,
+and `Validate PR Source Branch` still rejects every other human head into `main`.
 
 The job validates the branch-name format only. It does not check that `specs/NNN-slug`
 exists or that the branch slug matches a specification folder; that correspondence remains a

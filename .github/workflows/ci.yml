@@ -215,6 +215,13 @@ jobs:
             branch="$REF_NAME"
           fi
 
+          # develop -> main is the normal integration promotion, not a topic branch.
+          # Validate PR Source Branch still rejects every other head into main.
+          if [ "$EVENT_NAME" = "pull_request" ] && [ "$branch" = "develop" ] && [ "$BASE_REF" = "main" ]; then
+            echo "Integration promotion 'develop' -> 'main' is exempt from topic-branch naming."
+            exit 0
+          fi
+
           # Release Please heads are the only release branches allowed to target main.
           # The exception requires the exact head, base main, a same-repository PR, and
           # the App bot author or the autorelease: pending label.
