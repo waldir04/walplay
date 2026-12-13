@@ -153,8 +153,8 @@ Single repository, two applications (`frontend/`, `backend/`), root-level delive
 - [X] T033 [P] Run `npm ci && npm run test:release` and the quickstart §1 configuration check; confirm `backend,frontend`, `0.0.0 0.0.0`, and that `backend/package.json` plus both `backend/package-lock.json` version fields are `0.0.0`
 - [X] T034 [P] Run the canonical application gates unchanged: `npm ci && npm run lint && npm run typecheck && npm run test && npm run build` in both `frontend/` and `backend/`
 - [X] T035 [P] Review every workflow against `contracts/workflow-triggers.md` and `contracts/release-checks.md`: no push/PR/tag-push deployment trigger, no auto-merge, no approval, no settings edit, `cancel-in-progress: false` on release/deploy groups, permissions read-only
-- [ ] T036 Run the quickstart §5 dry run on `develop` (read token) and confirm `frontend-v1.0.0` / `backend-v1.0.0` are proposed with zero branches, PRs, tags, or releases; pin and record the release-please major line in `docs/release-management.md`
-  - Partial: Release Please 17.x is pinned and recorded in `docs/release-management.md` (17.12.0 resolved locally). The dry run itself was not executed because this environment provides no GitHub token; run it once a read-capable token is available.
+- [X] T036 Run the quickstart §5 dry run on `develop` (read token) and confirm `frontend-v1.0.0` / `backend-v1.0.0` are proposed with zero branches, PRs, tags, or releases; pin and record the release-please major line in `docs/release-management.md`
+  - Verified on 2026-12-12 with Release Please 17.12.0 against `develop`: it proposed `frontend-v1.0.0` and `backend-v1.0.0`, and no branch, PR, tag, or release was created.
 - [X] T037 Confirm zero production side effects: `git ls-remote --tags origin 'frontend-v*' 'backend-v*'` is empty and no release PR or deployment was created
 
 ---
