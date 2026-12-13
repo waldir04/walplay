@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.1](https://github.com/waldir04/walplay/compare/frontend-v1.0.0...frontend-v1.0.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* **frontend:** deploy worker as walplay ([#33](https://github.com/waldir04/walplay/issues/33)) ([acca416](https://github.com/waldir04/walplay/commit/acca41672667e76f744e4d2d9c55bdfb69319163))
+* **frontend:** deploy worker as walplay ([#33](https://github.com/waldir04/walplay/issues/33)) ([9a49405](https://github.com/waldir04/walplay/commit/9a49405d5d22479f7d30f73b9edad5d55ad76671))
+
 ## 1.0.0 (2026-12-13)
 
 ### Features
