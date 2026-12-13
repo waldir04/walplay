@@ -31,12 +31,9 @@ vi.mock('@/shared/config/env', () => ({
 const { fetchSectionPage } = await import('@/entities/catalog/api/catalogClient')
 
 const EXPLANATION_PARAGRAPHS = [
-  "This section shows the provider's popular titles. It is not personalized.",
-  'Walplay does not use the titles you saved to choose these suggestions.',
-  'Walplay does not apply AI or machine learning to your activity and does not create a separate visitor profile.',
-  'You are browsing as a guest. Personalized recommendations are not available in guest mode.',
+  "These suggestions are the provider's popular titles and are not personalized. They do not use your saved lists or your activity. You are in guest mode, so there are no personalized recommendations or personalization controls.",
+  'Walplay does not apply AI or machine learning, and does not create a visitor profile.',
   'Your saved lists stay in this browser and may be lost if you clear browsing data.',
-  'You can switch between movies and TV shows and try again if something fails. Guest mode has no personalization controls.',
 ]
 
 beforeEach(() => {
@@ -168,9 +165,7 @@ describe('RecommendationExplanation disclosure', () => {
       screen.getByText('Cómo se eligen estos títulos y qué datos usa Walplay.').className
     ).toContain('sr-only')
     expect(screen.getByRole('button', { name: 'Cerrar la explicación' })).toBeInTheDocument()
-    expect(
-      screen.getByText('Walplay no usa los títulos que guardaste para elegir estas sugerencias.')
-    ).toBeInTheDocument()
+    expect(screen.getByText(/No usan tus listas guardadas ni tu actividad/)).toBeInTheDocument()
     expect(document.body.textContent).not.toMatch(/recommendations\./)
   })
 })

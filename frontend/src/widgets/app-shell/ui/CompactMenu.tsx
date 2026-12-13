@@ -80,8 +80,8 @@ export const CompactMenu = ({ triggerLabel, closeLabel, title, children }: Compa
         initialFocus="first-navigation-item"
         className="m-0 p-6"
       >
-        <div className="flex items-center justify-between gap-4">
-          <h2 id={titleId} className="text-title text-text">
+        <div className="flex items-center justify-end gap-4">
+          <h2 id={titleId} className="sr-only">
             {title}
           </h2>
           <Button variant="ghost" onClick={close} aria-label={closeLabel}>

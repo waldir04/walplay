@@ -14,12 +14,9 @@ render.
 | `recommendations.area.heading` | Discover | Descubre |
 | `recommendations.area.description` | Popular titles from the provider. | Títulos populares del proveedor. |
 | `recommendations.explanation.summary` | How recommendations work | Cómo funcionan las recomendaciones |
-| `recommendations.explanation.basis` | This section shows the provider's popular titles. It is not personalized. | Esta sección muestra los títulos populares del proveedor. No es personalizada. |
-| `recommendations.explanation.savedTitles` | Walplay does not use the titles you saved to choose these suggestions. | Walplay no usa los títulos que guardaste para elegir estas sugerencias. |
-| `recommendations.explanation.noAi` | Walplay does not apply AI or machine learning to your activity and does not create a separate visitor profile. | Walplay no aplica inteligencia artificial ni aprendizaje automático a tu actividad y no crea un perfil separado de visitante. |
-| `recommendations.explanation.scope` | You are browsing as a guest. Personalized recommendations are not available in guest mode. | Estás en modo invitado. Las recomendaciones personalizadas no están disponibles en este modo. |
+| `recommendations.explanation.basis` | These suggestions are the provider's popular titles and are not personalized. They do not use your saved lists or your activity. You are in guest mode, so there are no personalized recommendations or personalization controls. | Estas sugerencias no están personalizadas: son títulos populares del proveedor. No usan tus listas guardadas ni tu actividad. Estás en modo invitado, así que no hay recomendaciones personalizadas ni controles de personalización. |
+| `recommendations.explanation.noAi` | Walplay does not apply AI or machine learning, and does not create a visitor profile. | Walplay no aplica inteligencia artificial ni aprendizaje automático, ni crea un perfil de visitante. |
 | `recommendations.explanation.retention` | Your saved lists stay in this browser and may be lost if you clear browsing data. | Tus listas guardadas permanecen en este navegador y pueden perderse si borras los datos de navegación. |
-| `recommendations.explanation.controls` | You can switch between movies and TV shows and try again if something fails. Guest mode has no personalization controls. | Puedes cambiar entre películas y series y volver a intentar si algo falla. El modo invitado no tiene controles de personalización. |
 | `recommendations.section.popular.heading` | Popular now | Popular ahora |
 | `recommendations.section.popular.basis` | Based on provider popularity, not personalized | Según la popularidad del proveedor, no personalizado |
 | `recommendations.section.mediaScope.label` | Show popular titles for | Mostrar títulos populares de |

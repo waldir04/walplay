@@ -79,11 +79,9 @@ describe('RecommendationArea guest privacy', () => {
     await user.click(screen.getByRole('button', { name: 'How recommendations work' }))
     const dialog = screen.getByRole('dialog')
     expect(dialog).toHaveTextContent(
-      'Walplay does not apply AI or machine learning to your activity and does not create a separate visitor profile.'
+      'Walplay does not apply AI or machine learning, and does not create a visitor profile.'
     )
-    expect(dialog).toHaveTextContent(
-      'Walplay does not use the titles you saved to choose these suggestions.'
-    )
+    expect(dialog).toHaveTextContent('They do not use your saved lists or your activity.')
     expect(dialog).toHaveTextContent('Your saved lists stay in this browser')
     await user.click(screen.getByRole('button', { name: 'Close the explanation' }))
 

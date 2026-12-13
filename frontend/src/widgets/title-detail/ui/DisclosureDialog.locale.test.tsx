@@ -29,7 +29,7 @@ describe('JustWatch disclosure dialog', () => {
     await user.click(screen.getByRole('button', { name: 'JustWatch disclaimer' }))
 
     const dialog = screen.getByRole('dialog', { name: 'JustWatch disclaimer' })
-    expect(dialog).toHaveAccessibleDescription('How availability information is provided.')
+    expect(dialog).toHaveAccessibleDescription('Scope and limits of availability information.')
     expect(
       screen.getByText(
         /Availability is informational, region-specific, and may change. It is not a guarantee that the title can be watched. Walplay does not host or stream content./
