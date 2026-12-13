@@ -1,31 +1,30 @@
 <!--
 Sync Impact Report
 ==================
-Version change: 1.1.1 → 1.2.0
-Bump rationale: MINOR. A new normative rule was added: specification Git branches must be
-prefixed by change type (`feat/`, `docs/`, or `fix/`) while the `specs/` folder remains
-`NNN-slug`. This materially expands the Git and specification-workflow guidance; no existing
-principle was removed, redefined, or weakened.
+Version change: 1.3.0 → 1.4.0
+Bump rationale: MINOR. Principle V now states the persistence boundary explicitly: a repository
+layer is required for persisted data, while a feature with no persistence uses
+`routes → controllers → services → provider adapters` and MUST NOT introduce an empty repository
+or an unused database. This removes the ambiguity that forced feature 002 to record a
+"justified deviation" from a non-negotiable principle.
 
 Modified principles:
-- XVII. Automated Quality Gates, Git Hooks, and Commit Convention: added a cross-reference
-  requiring specification branches to follow the branch-naming rules. No obligation removed.
+- V. Backend Architecture and Modular Design: added the persistence-boundary clarification for
+  features with no persistence; the mandatory repository step is unchanged for persisted data.
 
 Modified sections:
-- Development Workflow, Quality Gates, and Definition of Done: added the "Git branch naming
-  for specifications" subsection.
-- Known-gaps register heading and technology version references updated to 1.2.0.
+- Known-gaps register updated for feature 001 completion and the resolved TMDB provider decision;
+  heading and technology version references updated to 1.4.0.
 
 Added sections:
-- Git branch naming for specifications (subsection of Development Workflow).
+- None.
 
 Removed sections:
 - None.
 
 Follow-up TODOs:
-- None. The pre-existing `001-app-foundation` branch was renamed to
-  `feat/001-app-foundation` and its specification updated, so no legacy branch violates this
-  rule.
+- None. The no-persistence clarification applies only to features that read or write no persisted
+  data; any feature that introduces persistence MUST include repositories.
 -->
 
 # Walplay Constitution
@@ -200,6 +199,18 @@ The backend MUST follow a layered, feature-oriented architecture.
 
 Mandatory request flow: `routes → controllers → services → repositories`, with validation,
 authentication, authorization, not-found handling, and centralized error middleware.
+
+Persistence boundary:
+
+- The repository layer exists only for features that read or write persisted data. It is the sole
+  access point to Prisma.
+- A feature with no persistence MUST NOT introduce an empty repository layer, an unused Prisma
+  module, or a database solely to satisfy the request flow.
+- In a no-persistence feature, the request flow is
+  `routes → controllers → services → provider adapters`. The provider adapter is the
+  infrastructure boundary that services depend on through an internal interface.
+- This clarification does not relax the mandatory repository step for any feature that reads or
+  writes persisted data; those features MUST include repositories.
 
 Layer responsibilities:
 
@@ -707,8 +718,8 @@ docs(readme): update setup instructions
 - Commit-message validation MUST be automated (for example with commitlint) and invoked from
   the Git hook or CI.
 - Hook tooling MUST remain development-only and MUST NOT introduce runtime dependencies.
-- Branches created for a specification MUST follow the naming rules defined in
-  "Git branch naming for specifications" under Development Workflow.
+- Branches MUST follow the naming rules defined under Development Workflow, in "Git branch
+  naming for specifications" and "Git branch naming for non-specification branches".
 
 ### XVIII. Frontend Server State and Async UX (NON-NEGOTIABLE)
 
@@ -1101,7 +1112,7 @@ export const WalplayLogo = ({ className = '', showText = true }: WalplayLogoProp
 
 ### Technology Stack and Architectural Boundaries
 
-The following stack is approved as of version 1.2.0 of this constitution. Versions indicate the
+The following stack is approved as of version 1.4.0 of this constitution. Versions indicate the
 approved major line; routine minor and patch updates within it do not require an amendment.
 
 | Area | Approved technology | Notes |
@@ -1244,6 +1255,28 @@ and slug:
 - The `NNN-slug` segment of the branch name MUST match the `specs/` folder name exactly.
 - A branch MUST NOT be named after the folder alone; the type prefix is mandatory.
 
+### Git branch naming for non-specification branches
+
+Changes that are not tied to a specification MUST use one of the following prefixes:
+
+| Change type | Branch name |
+|---|---|
+| Maintenance | `chore/slug` |
+| Refactoring | `refactor/slug` |
+
+- `chore/` and `refactor/` branches MUST NOT carry a specification number.
+- Only `chore` and `refactor` are permitted as non-specification branch prefixes.
+- Additional branch prefixes MUST NOT be introduced without explicit justification recorded
+  in the change or an ADR.
+
+Branch names in all categories MUST use lowercase kebab-case: lowercase alphanumeric
+segments separated by single hyphens. Branch names MUST be descriptive of the change they
+contain. Uppercase letters, underscores, spaces, empty segments, and trailing or repeated
+hyphens are prohibited.
+
+The specification branch rules above and the `specs/` folder rules are unaffected by this
+section. Non-specification branches do not require a corresponding specification folder.
+
 ### Quality gates
 
 - Every application MUST expose `lint`, `typecheck`, `test`, and `build` scripts and they MUST
@@ -1370,23 +1403,25 @@ The constitution uses semantic versioning:
   priority over cosmetic compliance.
 - Deviations MUST be recorded in the known-gaps register below or in an ADR until resolved.
 
-### Known-gaps register (as of 1.2.0)
+### Known-gaps register (as of 1.4.0)
 
 These gaps are tracked, not accepted as compliant behavior. Each MUST be closed when the
 affected area is touched.
 
-- The frontend and backend applications do not exist yet. Principles III–VII, XI, XVIII, and
-  XIX and the Visual Identity section describe their mandatory target state.
-- The `@theme` design tokens, dark theme, and shared UI primitives are not yet implemented.
-- `WalplayLogo.tsx` is not yet implemented; the exact monogram, lockup, and accessibility
-  contract are defined in Visual Identity §6.
-- Provider integrations and playback capability are unselected and unvalidated; no integration
-  may be implemented until a specification approves it.
-- `docs/product-overview.md` v1.0.0 exists, but several MVP gates remain open: provider
-  selection, the persistence and account model, and legal review. Features that depend on those
-  gates MUST NOT be specified as confirmed.
+- The backend application does not exist yet; the frontend foundation exists from feature 001.
+  Principles XI, XVIII, and XIX and the Visual Identity section describe mandatory target state
+  that is not yet fully implemented.
+- Dark theme and any remaining shared UI primitives are not yet implemented. The `@theme` design
+  tokens and `WalplayLogo.tsx` were delivered by feature 001.
+- TMDB is approved as the initial metadata provider for feature 002. Other provider integrations
+  and playback capability remain unselected and unvalidated; no integration may be implemented
+  until a specification approves it.
+- `docs/product-overview.md` v1.0.0 exists, but several MVP gates remain open: the persistence and
+  account model, streaming availability provider selection, and legal review. The TMDB provider
+  decision (OD-02) is resolved; legal review (OD-13) remains a release dependency. Features that
+  depend on open gates MUST NOT be specified as confirmed.
 
 The constitution evolves as the project matures, but every change MUST preserve its role as a
 consistent engineering standard.
 
-**Version**: 1.2.0 | **Ratified**: 2026-11-18 | **Last Amended**: 2026-11-20
+**Version**: 1.4.0 | **Ratified**: 2026-11-18 | **Last Amended**: 2026-11-22

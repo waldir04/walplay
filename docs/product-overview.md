@@ -54,7 +54,7 @@ In its intended form, Walplay is:
 
 ### Confirmed Foundation
 
-The constitution confirms that Walplay is an entertainment-focused product expected to work with external content metadata, streaming availability information, and potentially authorized video playback sources. No provider is approved, and Live TV and playback are deferred capabilities. Product claims in this document that are grounded in the constitution are marked **Confirmed**; all other specifics are **Proposed** or **Open** until validated.
+The constitution confirms that Walplay is an entertainment-focused product expected to work with external content metadata, streaming availability information, and potentially authorized video playback sources. TMDB is approved as the initial content metadata provider for the entertainment catalog feature; no streaming availability provider is approved. Live TV and in-app playback of the title itself are deferred capabilities. Authorized promotional trailers are a separate conditional capability defined by feature 008; they do not make title playback available. Product claims in this document that are grounded in the constitution are marked **Confirmed**; all other specifics are **Proposed** or **Open** until validated.
 
 ## 2. Product Vision
 
@@ -126,17 +126,19 @@ The following capabilities define the product direction. Their MVP status is a p
 | Title details | Present the descriptive information a user needs to decide whether to watch. | In MVP | Proposed |
 | Availability information | Show where a title can be watched, for the relevant region, with clear limitations. | In MVP | Confirmed need; proposed user experience |
 | Personal watchlist | Let users save titles, review them later, and remove them. | In MVP | Proposed |
+| Personal favorites | Let users mark titles they love as favorites, review them, and remove them, separately from the watchlist. | In MVP | Proposed; basis is feature 007 |
 | Watched status | Let users record that they have watched a title and correct that record. | In MVP | Proposed |
 | Personal home view | Give users a quick, calm summary of saved titles and recent viewing activity. | In MVP | Proposed |
 | Episode-level progress | Track progress through a series at episode granularity. | Post-MVP candidate | Proposed |
 | Personal ratings or notes | Let users record their own opinion or context about a title. | Post-MVP candidate | Open |
 | Recommendations and personalization | Suggest titles based on the user's activity or preferences. | Post-MVP candidate | Open |
 | Notifications and reminders | Prompt users about saved titles or viewing intentions. | Post-MVP candidate | Open |
-| In-app video playback | Play authorized content inside Walplay. | Deferred capability | Not MVP; requires separate validation |
+| In-app video playback | Play the movie or TV title itself inside Walplay. | Deferred capability | Not MVP; requires separate validation |
+| Authorized promotional trailers | Show a title's official trailers and other authorized promotional videos through a documented third-party player on the detail page. | Conditional capability | Approved 2026-11-24 (feature 008); distinct from title playback; release gated on legal, terms, and platform decisions |
 | Live TV | Provide access to linear television channels. | Optional deferred capability | Not MVP; requires separate validation |
 | Sharing and social features | Let users share lists or opinions with other people. | Out of scope for the initial product | Proposed exclusion |
 
-A feature marked post-MVP or deferred is not an implied commitment. It may be rejected after research.
+A feature marked post-MVP or deferred is not an implied commitment. It may be rejected after research. The conditional trailer capability does not promise that any title has a trailer, that a video plays, or that a destination is available; those outcomes are governed by feature 008 and remain subject to the decisions recorded there.
 
 ## 6. MVP Scope
 
@@ -148,8 +150,10 @@ A feature marked post-MVP or deferred is not an implied commitment. It may be re
 2. **Title details** — a user can read the descriptive information needed to make a viewing decision.
 3. **Availability** — a user can see whether and where a title is available in the relevant region, with provider attribution and clear limitations.
 4. **Personal watchlist** — a user can save and remove titles and review the saved list.
-5. **Watched status** — a user can mark a title as watched and undo that status.
-6. **Personal home view** — a user can see a concise summary of their saved titles and recent watched activity.
+5. **Personal favorites** — a user can mark titles as favorites, review them, and remove them, independently of the watchlist.
+6. **Watched status** — a user can mark a title as watched and undo that status.
+7. **Personal home view** — a user can see a concise summary of their saved titles and recent watched activity.
+8. **Authorized promotional trailers (conditional)** — when feature 008's release gates are satisfied, a user can view a title's official trailers and other authorized promotional videos through a documented third-party player, with an authorized external fallback.
 
 ### Cross-Cutting MVP Requirements
 
@@ -164,13 +168,13 @@ A feature marked post-MVP or deferred is not an implied commitment. It may be re
 
 A new user should be able to complete this end-to-end outcome:
 
-> Find a title, understand enough about it to decide, see where it is available in their region, save it to a personal watchlist, and later record that they watched it — without losing access to their personal list when an external provider is unavailable.
+> Find a title, understand enough about it to decide, see where it is available in their region, save it to a personal watchlist or mark it as a favorite, and later record that they watched it — without losing access to their personal list when an external provider is unavailable.
 
 ### MVP Dependencies and Gates
 
 The MVP depends on decisions that are not yet made:
 
-- Selection of content metadata and streaming availability providers.
+- Confirmation of TMDB as the initial content metadata provider and selection of a streaming availability provider.
 - Confirmation that the selected providers support the required search, regional availability, and attribution behavior.
 - An approved persistence and account model, including whether a local-only mode is offered.
 - Legal review of provider terms, attribution requirements, artwork usage, and any outbound linking.
@@ -179,7 +183,7 @@ These dependencies do not widen the MVP scope. They determine whether the propos
 
 ### Explicit MVP Exclusions
 
-Episode-level progress, personal ratings or notes, recommendations, notifications, sharing, in-app playback, Live TV, and offline/PWA behavior are not part of the MVP. Section 11 records the full boundary.
+Episode-level progress, personal ratings or notes, recommendations, notifications, sharing, in-app playback of the title itself, Live TV, and offline/PWA behavior are not part of the MVP. Authorized promotional trailers are not an exclusion: they are the conditional capability defined by feature 008. Section 11 records the full boundary.
 
 ## 7. Key User Journeys
 
@@ -193,7 +197,8 @@ These journeys describe product-level interactions. They do not prescribe screen
 | J4 | **Manage the watchlist.** The user reviews saved titles, removes titles they no longer want, and marks titles as watched. | The personal list remains relevant and easy to maintain. | Yes |
 | J5 | **Recover from provider degradation.** Availability or metadata is unavailable or stale while the user is managing their list. | The user sees a clear localized explanation, and personal list actions still work. | Yes |
 | J6 | **Start for the first time.** A new user encounters an empty state, understands the product's purpose, and saves a first title. | The user can begin without confusion or unnecessary setup. | Yes |
-| J7 | **Watch inside Walplay or use Live TV.** The user selects playback or a live channel. | Not an MVP journey. It may only exist after a separate feasibility, authorization, and legal decision. | No |
+| J7 | **Watch the title itself inside Walplay or use Live TV.** The user selects playback of the movie or TV title, or a live channel. | Not an MVP journey. It may only exist after a separate feasibility, authorization, and legal decision. Promotional trailers are excluded from this journey. | No |
+| J8 | **Preview an authorized promotional trailer.** The user plays an official trailer or another authorized promotional video for a title from its detail page through a documented third-party player. | The user sees title-related promotional material without leaving the detail page and can recover through an authorized external destination. | Conditional: only when feature 008's release gates are satisfied |
 
 ## 8. Business Rules
 
@@ -211,7 +216,7 @@ These rules constrain every feature specification. A feature that cannot satisfy
 | BR-08 | Personal data belongs to the individual user. The initial product MUST NOT expose one user's list or viewing record to another user, and MUST NOT offer shared or collaborative lists. | Proposed |
 | BR-09 | Walplay MUST NOT automatically start playback, create a subscription, rent, purchase, or change an external provider account. Any such action requires an explicit user action on an authorized service. | Proposed |
 | BR-10 | If a local-only persistence mode is approved, the interface MUST clearly warn that locally stored information can be lost if browser storage is cleared or the device changes. Whether such a mode exists is an open decision. | Confirmed conditional |
-| BR-11 | Live TV and in-app video playback are not guaranteed product capabilities. They MUST NOT be treated as MVP requirements or promised in product communication before separate validation. | Confirmed |
+| BR-11 | Live TV, in-app playback of the title itself, and general in-app video playback are not guaranteed product capabilities. They MUST NOT be treated as MVP requirements or promised in product communication before separate validation. Authorized promotional trailers are a separate conditional capability governed by feature 008 and are not an MVP promise. | Confirmed |
 | BR-12 | External metadata is attributed to its source. Walplay MUST NOT claim editorial ownership, completeness, or permanent accuracy for provider-supplied titles, descriptions, artwork, or availability. | Proposed |
 | BR-13 | The product MUST NOT use artificial urgency, false scarcity, autoplay, or other dark patterns to influence viewing decisions. | Proposed |
 
@@ -223,10 +228,11 @@ Walplay depends on external content information and may later depend on authoriz
 
 | Category | Product need | Constraints | Status |
 |---|---|---|---|
-| Content metadata and artwork | Titles, descriptions, artwork, and basic descriptive information for discovery and title details. | Provider terms, attribution, artwork licensing, localized metadata, and regional catalogs must be validated. | Needed; provider deferred |
+| Content metadata and artwork | Titles, descriptions, artwork, and basic descriptive information for discovery and title details. | Provider terms, attribution, artwork licensing, localized metadata, and regional catalogs must be validated. | Needed; TMDB approved as initial provider |
 | Streaming availability | Information about where a title can be watched in a region. | Regional coverage, freshness, accuracy, attribution, and rate limits must be validated. | Needed; provider deferred |
 | Authorized outbound links | Optionally direct a user to an authorized provider after a decision. | Link-out rights, deep-link behavior, and provider terms must be confirmed. | Proposed; not approved |
-| In-app video playback | Play content inside Walplay through an authorized mechanism. | Legal permissions, licensing, DRM, regional rights, and technical feasibility must all be validated. | Deferred; not MVP |
+| Authorized promotional trailers | Show a title's official trailers and other authorized promotional videos through a documented third-party player. | Player terms, embedding and link-out rights, privacy and consent, attribution, and regional restrictions must be validated. | Conditional; feature 008; not approved for release until its gates resolve |
+| In-app video playback | Play the title itself inside Walplay through an authorized mechanism. | Legal permissions, licensing, DRM, regional rights, and technical feasibility must all be validated. | Deferred; not MVP |
 | Live television | Provide linear channel access. | Separate legal, licensing, regional, and technical feasibility is required. | Optional; not MVP |
 
 ### Integration Constraints
@@ -304,7 +310,7 @@ Walplay's voice is calm, concise, and informative. It helps the user decide with
 
 | Capability | Reason |
 |---|---|
-| In-app video playback | Requires separate legal, licensing, DRM, and technical validation; not an MVP promise. |
+| In-app video playback of the title itself | Requires separate legal, licensing, DRM, and technical validation; not an MVP promise. |
 | Live TV | Optional capability with unresolved legal and technical feasibility; not an MVP requirement. |
 | Episode-level progress | Valuable for series tracking but adds scope beyond simple watched status. |
 | Personal ratings and notes | Not required for the core decide-save-watch journey. |
@@ -317,19 +323,18 @@ Walplay's voice is calm, concise, and informative. It helps the user decide with
 | Advertising and sponsored placement | Monetization is undecided and must not distort availability or recommendations. |
 | Content creation, upload, or publishing | Walplay is not a content platform for creators or distributors. |
 
-Items in the second table are excluded from the initial scope, not necessarily rejected forever. Moving any of them into scope requires an explicit product decision, an update to this document, and a separate specification.
+Items in the second table are excluded from the initial scope, not necessarily rejected forever. Moving any of them into scope requires an explicit product decision, an update to this document, and a separate specification. Authorized promotional trailers are not excluded: they are the conditional capability defined by feature 008.
 
 ## 12. Open Decisions
 
-The following decisions require research, validation, or explicit approval. They MUST NOT be treated as settled requirements.
+The following decisions remain open and require research, validation, or explicit approval. They MUST NOT be treated as settled requirements. Resolved decisions are recorded in Section 12.1.
 
 | ID | Decision | Why it matters | Validation needed |
 |---|---|---|---|
 | OD-01 | Exact content scope: films, series, episodes, and which regions and content languages are supported first. | Determines catalog shape, metadata needs, and the usefulness of the MVP. | User research and provider capability review |
-| OD-02 | Content metadata provider or providers. | Affects coverage, artwork rights, attribution, cost, and search quality. | Commercial and legal evaluation |
 | OD-03 | Streaming availability provider or providers. | Determines whether regional availability can be shown credibly. | Coverage, freshness, and terms evaluation |
 | OD-04 | Whether Walplay may link users out to authorized providers, and under what conditions. | Affects the end of the decision journey and provider compliance. | Provider terms review |
-| OD-05 | Feasibility of authorized in-app playback. | Could change the product's role, cost structure, and legal exposure. | Legal, licensing, DRM, and technical feasibility study |
+| OD-05 | Feasibility of authorized in-app playback of the title itself. | Could change the product's role, cost structure, and legal exposure. Promotional trailer authorization is tracked separately as feature 008's OD-T2 through OD-T11. | Legal, licensing, DRM, and technical feasibility study |
 | OD-06 | Feasibility of Live TV. | A separate capability with unresolved rights and regional constraints. | Dedicated feasibility and legal review |
 | OD-07 | Account model and authentication provider. | Determines persistence, cross-device use, privacy obligations, and onboarding. | Product and technical specification |
 | OD-08 | Whether a guest or local-only mode is offered, and how migration to an account would work. | Affects accessibility of first use and data-loss risk. | Product decision and technical design |
@@ -341,6 +346,22 @@ The following decisions require research, validation, or explicit approval. They
 | OD-14 | Monetization model, if any. | Must not compromise availability honesty or recommendation integrity. | Business validation |
 | OD-15 | Product success metrics and the research plan for validating the problem. | The current problem statement is a hypothesis. | User research and product analytics planning |
 | OD-16 | Whether languages beyond English and Spanish are supported after MVP. | Affects localization architecture and provider metadata expectations. | Product decision |
+
+### 12.1 Recorded Decisions
+
+- **OD-02 — Content metadata provider (resolved 2026-11-22)**: TMDB is approved as the initial content metadata provider for the entertainment catalog feature. Commercial and legal terms review, artwork licensing, caching, and attribution requirements remain release dependencies. Streaming availability provider selection (OD-03) remains open.
+
+- **OD-03 — Streaming availability provider (resolved 2026-11-23 for planning)**: TMDB's documented movie and TV watch-provider operations are the initial availability source, subject to the release gates recorded in ADR-0006. The capability remains behind disabled backend and frontend flags until attribution, commercial terms, and Colombian coverage are approved. A provider-neutral backend boundary allows a different source to replace TMDB without a client rewrite.
+
+- **OD-04 — Authorized external destinations (resolved 2026-11-23 for planning)**: Walplay may link only to one aggregate, source-supplied availability page per result, opened in a new tab with `noopener noreferrer` and a visible leaving notice. Provider entries are never links, and Walplay never constructs provider URLs, offers playback, or performs rental, purchase, or subscription actions. Exact per-provider linking remains out of scope for the initial release.
+
+- **OD-12 — Region selection (resolved 2026-11-23)**: The initial supported region is Colombia (`CO`), selected explicitly by the visitor and remembered on the device through a versioned local preference. The backend owns the allowlist; a valid stored region outside it is preserved and shown as unsupported rather than silently replaced. There is no geolocation, travel inference, or region-bypass affordance.
+
+- **OD-08 — Guest or local-only mode (resolved 2026-11-24 for planning)**: Guests can use the personal watchlist and favorites without an account. Saved titles are stored only on the visitor's device and browser profile, are never transmitted in guest mode, and are subject to the mandatory local-data-loss disclosure in BR-10. Adoption of guest data into an account is deferred until an account model is approved; when introduced it must be explicit, merge without loss or duplication, and be failure-safe. The provider remains undecided.
+
+- **OD-09 — Personal list persistence and synchronization (partially resolved 2026-11-24 for planning)**: The guest persistence contract is defined as versioned, validated device-local storage with documented loss conditions. Cross-device synchronization and concurrent-edit conflict resolution remain open and depend on the account model (OD-07).
+
+- **Availability release gates**: Production enablement requires the resolved decisions in ADR-0006: attribution and logo permission (OD-SA4), commercial and licensing terms (OD-SA5), representative Colombian coverage validation (OD-SA7), and the ad-supported category decision (OD-SA8). Episode-level availability (OD-SA9) remains future scope.
 
 ## Consistency With the Constitution
 

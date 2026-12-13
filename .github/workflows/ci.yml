@@ -15,6 +15,13 @@ on:
     branches:
       - develop
       - main
+  workflow_dispatch:
+    inputs:
+      frontend_reliability_runs:
+        description: Number of shuffled frontend reliability iterations (0 disables the step)
+        required: false
+        default: '0'
+        type: string
 
 permissions:
   contents: read
@@ -27,7 +34,7 @@ jobs:
   frontend:
     name: Frontend checks
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: frontend
@@ -94,6 +101,10 @@ jobs:
       - name: Test
         if: steps.frontend.outputs.present == 'true'
         run: npm run test
+
+      - name: Reliability runs
+        if: steps.frontend.outputs.present == 'true' && github.event_name == 'workflow_dispatch' && (inputs.frontend_reliability_runs || '0') != '0'
+        run: npm run test:reliability -- --runs "${{ inputs.frontend_reliability_runs }}"
 
       - name: Build
         if: steps.frontend.outputs.present == 'true'
@@ -178,3 +189,74 @@ jobs:
       - name: Build
         if: steps.backend.outputs.present == 'true'
         run: npm run build
+
+  branch-name:
+    name: Branch name validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Validate branch name
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          HEAD_REF: ${{ github.head_ref }}
+          REF_NAME: ${{ github.ref_name }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_AUTHOR_TYPE: ${{ github.event.pull_request.user.type }}
+          PR_IS_AUTORELEASE: "${{ contains(github.event.pull_request.labels.*.name, 'autorelease: pending') }}"
+        run: |
+          set -euo pipefail
+
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            branch="$HEAD_REF"
+          else
+            branch="$REF_NAME"
+          fi
+
+          # develop -> main is the normal integration promotion, not a topic branch.
+          # Validate PR Source Branch still rejects every other head into main.
+          if [ "$EVENT_NAME" = "pull_request" ] && [ "$branch" = "develop" ] && [ "$BASE_REF" = "main" ]; then
+            echo "Integration promotion 'develop' -> 'main' is exempt from topic-branch naming."
+            exit 0
+          fi
+
+          # Release Please heads are the only release branches allowed to target main.
+          # The exception requires the exact head, base main, a same-repository PR, and
+          # the App bot author or the autorelease: pending label.
+          if [ "$EVENT_NAME" = "pull_request" ] && [ "$BASE_REF" = "main" ] &&
+            { [ "$branch" = "release-please--branches--main--components--frontend" ] ||
+              [ "$branch" = "release-please--branches--main--components--backend" ]; } &&
+            [ "$HEAD_REPO" = "$BASE_REPO" ]; then
+            if [ "$PR_AUTHOR_TYPE" = "Bot" ] || [[ "$PR_AUTHOR" == *'[bot]' ]] || [ "$PR_IS_AUTORELEASE" = "true" ]; then
+              echo "Release Please head '$branch' is exempt from topic-branch naming."
+              exit 0
+            fi
+          fi
+
+          if [ -z "$branch" ]; then
+            echo "::error::Could not determine the branch name for this event."
+            exit 1
+          fi
+
+          # develop and main are integration branches. Pushes to them are merge
+          # commits, so topic-branch naming does not apply.
+          if [ "$EVENT_NAME" = "push" ] && { [ "$branch" = "develop" ] || [ "$branch" = "main" ]; }; then
+            echo "Integration branch '$branch' is exempt from topic-branch naming."
+            exit 0
+          fi
+
+          spec_pattern='^(feat|docs|fix)/[0-9]{3}-[a-z0-9]+(-[a-z0-9]+)*$'
+          other_pattern='^(chore|refactor)/[a-z0-9]+(-[a-z0-9]+)*$'
+
+          if [[ "$branch" =~ $spec_pattern ]] || [[ "$branch" =~ $other_pattern ]]; then
+            echo "Branch name '$branch' is valid."
+            exit 0
+          fi
+
+          echo "::error::Invalid branch name '$branch'."
+          echo "Specification branches must match feat/NNN-slug, docs/NNN-slug, or fix/NNN-slug."
+          echo "Non-specification branches must match chore/slug or refactor/slug."
+          echo "Use lowercase kebab-case; NNN is exactly three digits."
+          exit 1

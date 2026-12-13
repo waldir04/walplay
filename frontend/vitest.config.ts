@@ -12,9 +12,21 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
+    env: {
+      // Tests must not inherit developer-local env files or flags. These values
+      // keep the validated configuration hermetic in clean checkouts and CI.
+      VITE_APP_ENV: 'local',
+      VITE_APP_VERSION: '0.0.0',
+      VITE_API_BASE_URL: 'http://localhost:4000',
+      VITE_AVAILABILITY_ENABLED: 'false',
+      VITE_TRAILERS_ENABLED: 'false',
+      VITE_RECOMMENDATIONS_ENABLED: 'false',
+    },
     setupFiles: ['./src/test/setup.ts'],
     css: false,
     restoreMocks: true,
+    unstubGlobals: true,
+    unstubEnvs: true,
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html'],
@@ -47,6 +59,78 @@ export default defineConfig({
           lines: 90,
         },
         'src/app/routing/usePageModule.ts': {
+          statements: 90,
+          branches: 90,
+          functions: 90,
+          lines: 90,
+        },
+        'src/entities/catalog/model/*': {
+          statements: 90,
+          branches: 90,
+          functions: 90,
+          lines: 90,
+        },
+        'src/entities/catalog/api/*': {
+          statements: 90,
+          branches: 90,
+          functions: 90,
+          lines: 90,
+        },
+        'src/entities/catalog/ui/CatalogCard.tsx': {
+          statements: 90,
+          branches: 90,
+          functions: 90,
+          lines: 90,
+        },
+        'src/entities/catalog/ui/PosterFallback.tsx': {
+          statements: 90,
+          branches: 90,
+          functions: 90,
+          lines: 90,
+        },
+        'src/entities/catalog/model/searchQuery.ts': {
+          statements: 90,
+          branches: 90,
+          functions: 90,
+          lines: 90,
+        },
+        'src/entities/catalog/model/searchState.ts': {
+          statements: 90,
+          branches: 90,
+          functions: 90,
+          lines: 90,
+        },
+        'src/entities/catalog/api/catalogKeys.ts': {
+          statements: 90,
+          branches: 90,
+          functions: 90,
+          lines: 90,
+        },
+        'src/entities/saved-library/model/*': {
+          statements: 90,
+          branches: 90,
+          functions: 90,
+          lines: 90,
+        },
+        'src/entities/saved-library/api/*': {
+          statements: 90,
+          branches: 90,
+          functions: 90,
+          lines: 90,
+        },
+        'src/features/toggle-saved-title/model/*': {
+          statements: 90,
+          branches: 90,
+          functions: 90,
+          lines: 90,
+        },
+        'src/features/select-availability-region/model/*': {
+          statements: 90,
+          branches: 90,
+          functions: 90,
+          lines: 90,
+        },
+        'src/widgets/recommendation-area/model/*': {
           statements: 90,
           branches: 90,
           functions: 90,

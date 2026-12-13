@@ -9,15 +9,25 @@
     "settings": "Ajustes",
     "openMenu": "Abrir el menú de navegación",
     "closeMenu": "Cerrar el menú de navegación",
-    "menuTitle": "Navegación"
+    "menuTitle": "Navegación",
+    "browse": "Explorar",
+    "search": "Buscar",
+    "saved": "Guardados"
   },
   "meta": {
     "title": {
       "home": "Inicio · Walplay",
       "settings": "Ajustes · Walplay",
       "notFound": "Página no encontrada · Walplay",
-      "app": "Walplay"
-    }
+      "app": "Walplay",
+      "browse": "Explorar · Walplay",
+      "catalogCategory": "Categoría · Walplay",
+      "titleDetail": "Título · Walplay",
+      "catalogNotFound": "Catálogo no encontrado · Walplay",
+      "search": "Buscar · Walplay",
+      "saved": "Guardados · Walplay"
+    },
+    "detailTitle": "{{title}} · {{mediaType}}"
   },
   "a11y": {
     "skipToContent": "Ir al contenido principal",
@@ -31,6 +41,11 @@
     "empty": {
       "title": "Tu próxima película o serie empieza aquí",
       "description": "Walplay es un lugar tranquilo para descubrir películas y series que merecen tu tiempo. Las funciones de descubrimiento aún no forman parte de esta base, así que hoy no hay nada que explorar aquí."
+    },
+    "browse": {
+      "title": "Empieza a explorar",
+      "description": "Abre el catálogo para ver qué es tendencia, qué es popular y lo mejor valorado ahora mismo.",
+      "action": "Explorar el catálogo"
     }
   },
   "settings": {
@@ -74,6 +89,596 @@
       "title": "No se pudo mostrar esta página",
       "description": "Un problema impidió que esta página se mostrara. El resto de la aplicación sigue disponible.",
       "home": "Volver al inicio"
+    }
+  },
+  "search": {
+    "form": {
+      "regionLabel": "Buscar películas y series",
+      "label": "Buscar películas y series",
+      "hint": "Introduce al menos {{min}} caracteres y no más de {{max}}.",
+      "submit": "Buscar",
+      "clear": "Borrar la búsqueda"
+    },
+    "guidance": {
+      "initial": {
+        "title": "Encuentra algo que ver",
+        "description": "Busca por título para ver películas y series juntas."
+      },
+      "tooShort": "Introduce al menos {{min}} caracteres para buscar.",
+      "tooLong": "Introduce como máximo {{max}} caracteres para buscar.",
+      "queryInvalid": {
+        "title": "Esta búsqueda no se puede completar",
+        "description": "Revisa el título e intenta otra búsqueda."
+      }
+    },
+    "results": {
+      "heading": "Resultados de «{{query}}»",
+      "collectionLabel": "Resultados de búsqueda de {{query}}",
+      "count_one": "{{count}} título mostrado",
+      "count_other": "{{count}} títulos mostrados",
+      "loadingLabel": "Los resultados de búsqueda se están cargando"
+    },
+    "states": {
+      "searching": "Buscando {{query}}",
+      "found_one": "Se encontró {{count}} título para {{query}}",
+      "found_other": "Se encontraron {{count}} títulos para {{query}}",
+      "noResults": {
+        "title": "Ningún título coincide con «{{query}}»",
+        "description": "Revisa la ortografía o prueba otro título. Puedes editar o borrar la búsqueda arriba."
+      },
+      "unavailable": {
+        "title": "La búsqueda no está disponible temporalmente",
+        "description": "La búsqueda no se pudo completar ahora mismo. Inténtalo de nuevo o usa el resto de la aplicación."
+      },
+      "rateLimited": {
+        "title": "La búsqueda está limitada temporalmente",
+        "description": "Se enviaron demasiadas solicitudes al proveedor. Inténtalo de nuevo en un momento."
+      },
+      "timedOut": {
+        "title": "La búsqueda tardó demasiado",
+        "description": "El proveedor no respondió a tiempo. Inténtalo de nuevo."
+      },
+      "stale": {
+        "lastUpdated": "Resultados en caché de {{date}}"
+      },
+      "interimEmpty": "Esta página no tenía títulos. Carga más para seguir buscando.",
+      "endOfResults": "Final de los resultados de {{query}}",
+      "appended_one": "Se añadió {{count}} título más",
+      "appended_other": "Se añadieron {{count}} títulos más",
+      "pageError": {
+        "title": "No se pudieron cargar más resultados",
+        "description": "Tus resultados actuales siguen disponibles. Intenta cargar esta página de nuevo."
+      }
+    },
+    "actions": {
+      "backToTop": "Volver arriba",
+      "retry": "Intentar de nuevo",
+      "loadMore": "Cargar más",
+      "editQuery": "Editar la búsqueda",
+      "clearQuery": "Borrar la búsqueda"
+    }
+  },
+  "catalog": {
+    "landing": {
+      "heading": "Explorar {{mediaType}}"
+    },
+    "mediaType": {
+      "label": "Tipo de contenido",
+      "movie": "Películas",
+      "tv": "Series"
+    },
+    "navigation": {
+      "label": "Secciones del catálogo en esta página"
+    },
+    "sections": {
+      "trending": "Tendencias",
+      "popular": "Popular",
+      "topRated": "Mejor valoradas"
+    },
+    "category": {
+      "heading": "{{category}} · {{mediaType}}",
+      "popular": "Popular",
+      "topRated": "Mejor valoradas"
+    },
+    "actions": {
+      "backToTop": "Volver arriba",
+      "seeAll": "Ver todo {{section}}",
+      "seeAllVisible": "Ver todo",
+      "loadMore": "Cargar más",
+      "retry": "Intentar de nuevo",
+      "returnToCatalog": "Volver al catálogo",
+      "returnToSearch": "Volver a la búsqueda",
+      "switchMediaType": "Cambiar de tipo de contenido"
+    },
+    "card": {
+      "mediaType": "{{mediaType}}",
+      "ratingLabel": "{{value}} / 10",
+      "ratingA11y": "{{value}} sobre {{scale}}",
+      "yearA11y": "Estrenada en {{year}}",
+      "fallback": "{{title}}, {{mediaType}}"
+    },
+    "states": {
+      "loading": "El contenido del catálogo se está cargando",
+      "sectionLoading": "Esta sección se está cargando",
+      "empty": {
+        "title": "No hay títulos disponibles ahora",
+        "description": "Ahora mismo no hay títulos que mostrar aquí. Inténtalo de nuevo en un momento."
+      },
+      "error": {
+        "title": "No se pudo cargar esta sección",
+        "description": "El catálogo no está disponible aquí temporalmente. Inténtalo de nuevo o sigue explorando otras secciones."
+      },
+      "pageError": {
+        "title": "No se pudo cargar el catálogo",
+        "description": "Los títulos del catálogo no están disponibles temporalmente. Inténtalo de nuevo o usa el resto de la aplicación."
+      },
+      "rateLimited": {
+        "title": "El catálogo está limitado temporalmente",
+        "description": "Se enviaron demasiadas solicitudes al proveedor del catálogo. Inténtalo de nuevo en un momento."
+      },
+      "timedOut": {
+        "title": "El catálogo tardó demasiado",
+        "description": "El proveedor del catálogo no respondió a tiempo. Inténtalo de nuevo."
+      },
+      "stale": {
+        "label": "Mostrando datos del catálogo en caché",
+        "lastUpdated": "Datos en caché de {{date}}"
+      },
+      "endOfList": "Has llegado al final de la lista.",
+      "appended_one": "Se añadió {{count}} título más",
+      "appended_other": "Se añadieron {{count}} títulos más",
+      "notFound": {
+        "title": "Título no encontrado",
+        "description": "Este título no está disponible en el catálogo. Puede que se haya eliminado o que la dirección esté mal escrita."
+      },
+      "unavailable": {
+        "title": "Los detalles del título no están disponibles",
+        "description": "Este título no se pudo cargar ahora mismo. Inténtalo de nuevo o vuelve al catálogo."
+      }
+    },
+    "attribution": {
+      "sectionLabel": "Atribución del proveedor",
+      "statement": "Este producto usa la API de TMDB pero no está respaldado ni certificado por TMDB.",
+      "logoAlt": "TMDB"
+    }
+  },
+  "detail": {
+    "sections": {
+      "overview": "Sinopsis",
+      "videos": "Videos",
+      "extendedFacts": "Más datos",
+      "seasons": "Temporadas",
+      "episodes": "Episodios",
+      "cast": "Reparto",
+      "crew": "Equipo",
+      "similar": "Títulos similares",
+      "collection": "Colección",
+      "providerMetadata": "Datos del proveedor",
+      "availability": "Dónde ver"
+    },
+    "navigation": {
+      "label": "Secciones de esta página"
+    },
+    "actions": {
+      "backToTop": "Volver arriba"
+    },
+    "carousel": {
+      "previous": "Desplazar {{label}} hacia atrás",
+      "next": "Desplazar {{label}} hacia delante"
+    },
+    "facts": {
+      "releaseDate": "Fecha de estreno",
+      "firstAirDate": "Primera emisión",
+      "latestAirDate": "Última emisión",
+      "runtime": "Duración",
+      "episodeRuntime": "Duración por episodio",
+      "genres": "Géneros",
+      "originalTitle": "Título original",
+      "status": "Estado",
+      "seasonsReported": "Temporadas según TMDB",
+      "episodesReported": "Episodios según TMDB",
+      "networks": "Cadenas"
+    },
+    "status": {
+      "released": "Estrenada",
+      "inProduction": "En producción",
+      "postProduction": "Posproducción",
+      "planned": "Planeada",
+      "rumored": "Rumoreada",
+      "returning": "Serie en emisión",
+      "ended": "Finalizada",
+      "canceled": "Cancelada",
+      "pilot": "Piloto"
+    },
+    "crewRole": {
+      "director": "Dirección",
+      "creator": "Creación",
+      "writer": "Guion"
+    },
+    "duration": {
+      "hoursMinutes": "{{hours}} h {{minutes}} min",
+      "minutes": "{{minutes}} min",
+      "range": "{{min}}–{{max}}",
+      "typicalEpisode": "Aproximadamente {{duration}} por episodio"
+    },
+    "rating": {
+      "label": "Valoración de usuarios de TMDB",
+      "a11y_one": "{{value}} de {{scale}}, con {{count, number}} voto",
+      "a11y_other": "{{value}} de {{scale}}, con {{count, number}} votos",
+      "votes_one": "{{count, number}} voto",
+      "votes_other": "{{count, number}} votos"
+    },
+    "popularity": {
+      "label": "Popularidad en TMDB"
+    },
+    "providerValuesNote": "Las valoraciones y la popularidad las proporciona TMDB y pueden cambiar.",
+    "overview": {
+      "showMore": "Mostrar más",
+      "showLess": "Mostrar menos"
+    },
+    "disclosures": {
+      "close": "Cerrar",
+      "youtube": {
+        "title": "Divulgación de YouTube",
+        "description": "Qué se carga al activar un video y cómo YouTube procesa los datos.",
+        "trigger": "Divulgación de YouTube",
+        "triggerTooltip": "Cómo se carga el contenido de YouTube"
+      },
+      "justWatch": {
+        "title": "Aviso legal de JustWatch",
+        "description": "Cómo se proporciona la información de disponibilidad.",
+        "trigger": "Aviso legal de JustWatch",
+        "triggerTooltip": "Acerca de la información de disponibilidad"
+      }
+    },
+    "seasons": {
+      "selectLabel": "Seleccionar temporada",
+      "option": "Temporada {{number}}",
+      "optionWithYear": "Temporada {{number}} · {{year}}",
+      "optionWithCount_one": "Temporada {{number}} · {{count}} episodio",
+      "optionWithCount_other": "Temporada {{number}} · {{count}} episodios",
+      "specials": "Especiales",
+      "announcement": "Temporada {{number}} seleccionada",
+      "specialsAnnouncement": "Especiales seleccionados"
+    },
+    "episodes": {
+      "episodeLabel": "Episodio {{number}}",
+      "empty": {
+        "title": "No hay episodios disponibles",
+        "description": "TMDB no muestra episodios para esta temporada."
+      },
+      "loading": "Los episodios se están cargando"
+    },
+    "credits": {
+      "viewProfile": "Ver perfil en TMDB",
+      "newTab": "Se abre en una pestaña nueva",
+      "character": "como {{character}}",
+      "profileFallback": "{{name}}"
+    },
+    "states": {
+      "loading": "Cargando los detalles del título",
+      "loaded": "Detalles cargados de {{title}}",
+      "error": {
+        "title": "Los detalles del título no están disponibles",
+        "description": "Este título no se pudo cargar ahora. Inténtalo de nuevo o vuelve al catálogo."
+      },
+      "retry": "Reintentar",
+      "sectionError": {
+        "title": "Esta sección no se pudo cargar",
+        "description": "Reintenta cargar esta sección. El resto de la página sigue disponible."
+      },
+      "notFound": {
+        "title": "Título no encontrado",
+        "description": "Este título no está disponible. Puede que se haya eliminado o que la dirección esté mal escrita."
+      },
+      "stale": {
+        "label": "Mostrando detalles en caché",
+        "lastUpdated": "Datos en caché del {{date}}"
+      },
+      "sectionLoading": "Cargando esta sección",
+      "sectionStale": "Mostrando datos en caché de esta sección"
+    },
+    "a11y": {
+      "seasonControl": "Temporada {{number}}"
+    },
+    "availability": {
+      "regionSelectorLabel": "Región de disponibilidad",
+      "regionSelectorPlaceholder": "Elige una región compatible",
+      "regionAnnouncement": "Región de disponibilidad cambiada a {{region}}",
+      "regionUnsupported": "La información de disponibilidad aún no está disponible para {{region}}. Elige otra región.",
+      "unsupportedRegion": {
+        "title": "Región no compatible"
+      },
+      "categories": {
+        "subscription": "Incluido con una suscripción",
+        "free": "Gratis",
+        "ads": "Gratis con anuncios",
+        "rent": "Alquilar",
+        "buy": "Comprar"
+      },
+      "loading": "Cargando información de disponibilidad",
+      "freshness": {
+        "checked": "Verificado por Walplay el {{date}}",
+        "sourceUpdated": "Actualizado por la fuente el {{date}}",
+        "lastKnown": "Última disponibilidad conocida",
+        "lastChecked": "Última verificación el {{date}}",
+        "caution": "La disponibilidad puede haber cambiado desde que se verificó esta información."
+      },
+      "noInformation": {
+        "title": "No se encontró información de disponibilidad",
+        "description": "No encontramos información de disponibilidad para {{region}}. Esto no significa que el título no esté disponible; puede seguir estándolo. Puedes consultar la fuente de disponibilidad o a un proveedor directamente."
+      },
+      "error": {
+        "title": "No se pudo cargar la disponibilidad",
+        "description": "La información de disponibilidad no está disponible temporalmente. Inténtalo de nuevo. El resto de la página del título sigue disponible."
+      },
+      "retry": "Reintentar",
+      "tmdbMark": {
+        "action": "Ver detalles de disponibilidad en TMDB",
+        "warning": "Sale de Walplay. TMDB se abre en una pestaña nueva.",
+        "fallback": "TMDB"
+      },
+      "disclaimer": "La disponibilidad es informativa, depende de la región y puede cambiar. No garantiza que el título se pueda ver. Walplay no aloja ni transmite contenido.",
+      "providerBadge": {
+        "tooltip": "{{name}}",
+        "fallback": "{{name}}"
+      },
+      "attribution": {
+        "justWatch": "Datos de disponibilidad proporcionados por JustWatch",
+        "sectionLabel": "Atribución de disponibilidad"
+      }
+    },
+    "trailers": {
+      "entry": "Ver tráiler",
+      "actions": {
+        "play": "Reproducir {{title}}",
+        "playTooltip": "Reproducir este vídeo",
+        "youtube": "Ver en {{platform}}",
+        "youtubeTooltip": "Sale de Walplay. Se abre en una pestaña nueva."
+      },
+      "disclosure": {
+        "loads": "Al activar un video se carga contenido de {{platform}}.",
+        "terms": "Términos del servicio de {{platform}}",
+        "privacy": "Política de privacidad de {{platform}}",
+        "privacyNote": "La reproducción con privacidad mejorada limita la personalización, pero no elimina el procesamiento de terceros.",
+        "hostingNote": "Walplay no aloja estos videos."
+      },
+      "list": {
+        "label": "Videos disponibles",
+        "playingState": "Reproduciéndose en el reproductor",
+        "language": "Idioma: {{language}}",
+        "published": "Publicado {{date}}",
+        "official": "Oficial"
+      },
+      "types": {
+        "trailer": "Tráiler",
+        "teaser": "Adelanto",
+        "clip": "Fragmento",
+        "featurette": "Reportaje",
+        "behindTheScenes": "Detrás de cámaras",
+        "bloopers": "Errores de grabación"
+      },
+      "mode": {
+        "embedded": "Se reproduce dentro de Walplay",
+        "external": "Se abre en {{platform}}"
+      },
+      "player": {
+        "title": "{{title}} — reproductor de {{platform}}",
+        "loading": "Cargando el reproductor de {{platform}} para {{title}}",
+        "ready": "Reproductor de {{title}} cargado",
+        "captionNote": "Los subtítulos los controlan {{platform}} y el propietario del video."
+      },
+      "states": {
+        "loading": "Cargando información del tráiler",
+        "loaded": "Información del tráiler cargada",
+        "noVideos": {
+          "title": "No hay información del tráiler disponible",
+          "description": "Ahora mismo no hay información de videos promocionales para este título."
+        },
+        "error": {
+          "title": "La información del tráiler no está disponible",
+          "description": "Esta sección no se pudo cargar. Inténtalo de nuevo; el resto de la página sigue disponible.",
+          "retry": "Inténtalo de nuevo"
+        },
+        "stale": {
+          "lastChecked": "Última comprobación: {{date}}",
+          "caution": "Esta información puede estar desactualizada."
+        }
+      },
+      "unavailable": {
+        "title": "Este video no se puede reproducir aquí",
+        "description": "Es posible que el propietario haya desactivado la inserción, o que el video sea privado, haya sido eliminado, tenga restricción de edad, no esté disponible en tu región o esté bloqueado por tu red."
+      },
+      "externalOnly": {
+        "title": "El reproductor no se puede mostrar con este ancho",
+        "description": "Abre el video en {{platform}} para verlo."
+      },
+      "external": {
+        "newTab": "Se abre en una pestaña nueva"
+      },
+      "announce": {
+        "inventoryLoaded": "Información del tráiler cargada",
+        "selected": "{{title}} seleccionado. Cargando el reproductor de {{platform}}.",
+        "unavailable": "Este video no se puede reproducir aquí. Hay una opción externa disponible.",
+        "retry": "Cargando la información del tráiler de nuevo",
+        "externalOnly": "Aquí no se puede mostrar un reproductor compatible. Hay una opción externa disponible."
+      }
+    }
+  },
+  "saved": {
+    "title": {
+      "watchlist": "Lista para ver",
+      "favorites": "Favoritos"
+    },
+    "description": {
+      "watchlist": "Títulos que planeas ver.",
+      "favorites": "Títulos que te encantan."
+    },
+    "nav": {
+      "label": "Colecciones guardadas"
+    },
+    "count_one": "{{count}} título",
+    "count_other": "{{count}} títulos",
+    "a11y": {
+      "list": {
+        "watchlist": "Títulos de la lista para ver",
+        "favorites": "Títulos favoritos"
+      }
+    },
+    "loading": {
+      "label": "Los títulos guardados se están cargando"
+    },
+    "empty": {
+      "watchlist": {
+        "title": "Tu lista para ver está vacía",
+        "description": "Guarda una película o serie desde sus detalles para planear qué ver después."
+      },
+      "favorites": {
+        "title": "Aún no tienes favoritos",
+        "description": "Marca una película o serie como favorita desde sus detalles para encontrarla aquí."
+      },
+      "action": "Explorar títulos"
+    },
+    "showMore": "Mostrar más",
+    "showMoreAnnouncement": "Mostrando {{from}}–{{to}} de {{total}}",
+    "error": {
+      "title": "Los títulos guardados no están disponibles",
+      "description": "No se pudieron cargar los títulos guardados en este momento. Inténtalo de nuevo.",
+      "retry": "Inténtalo de nuevo"
+    },
+    "entry": {
+      "savedOn": "Guardado el {{date}}",
+      "inOther": {
+        "watchlist": "También está en tu lista para ver",
+        "favorites": "También está en favoritos"
+      },
+      "refreshing": "Actualizando detalles",
+      "temporarilyUnavailable": "Los detalles no están disponibles temporalmente.",
+      "retryDetails": "Reintentar detalles",
+      "notInCatalog": "Ya no está disponible en el catálogo.",
+      "unreadable": "Este título guardado no se puede leer."
+    },
+    "actions": {
+      "backToTop": "Volver arriba",
+      "addToWatchlist": "Añadir a la lista para ver",
+      "removeFromWatchlist": "Quitar de la lista para ver",
+      "addToFavorites": "Añadir a favoritos",
+      "removeFromFavorites": "Quitar de favoritos",
+      "a11y": {
+        "addToWatchlist": "Añadir {{title}} a la lista para ver",
+        "removeFromWatchlist": "Quitar {{title}} de la lista para ver",
+        "addToFavorites": "Añadir {{title}} a favoritos",
+        "removeFromFavorites": "Quitar {{title}} de favoritos"
+      }
+    },
+    "feedback": {
+      "addedToWatchlist": "{{title}} se añadió a tu lista para ver.",
+      "removedFromWatchlist": "{{title}} se quitó de tu lista para ver.",
+      "addedToFavorites": "{{title}} se añadió a favoritos.",
+      "removedFromFavorites": "{{title}} se quitó de favoritos.",
+      "alreadyInWatchlist": "{{title}} ya está en tu lista para ver.",
+      "alreadyInFavorites": "{{title}} ya está en favoritos.",
+      "notInWatchlist": "{{title}} no está en tu lista para ver.",
+      "notInFavorites": "{{title}} no está en favoritos.",
+      "saveFailed": "No se pudo guardar {{title}} en este dispositivo. Inténtalo de nuevo.",
+      "removeFailed": "No se pudo quitar {{title}}. Inténtalo de nuevo.",
+      "sessionOnly": "Este cambio solo se aplica a esta sesión porque este navegador no puede guardar títulos.",
+      "watchlistCleared": "Tu lista para ver se eliminó de este dispositivo.",
+      "favoritesCleared": "Tus favoritos se eliminaron de este dispositivo.",
+      "allCleared": "Todos los títulos guardados se eliminaron de este dispositivo.",
+      "dataReset": "Los títulos guardados se restablecieron en este dispositivo."
+    },
+    "storageNotice": {
+      "title": "Guardado solo en este dispositivo",
+      "description": "Los títulos guardados permanecen en este navegador y en este dispositivo. Pueden perderse si borras los datos de navegación, usas navegación privada o cambias de navegador o dispositivo. No se sincronizan entre dispositivos.",
+      "hint": "Los títulos guardados permanecen solo en este dispositivo."
+    },
+    "manage": {
+      "title": "Gestionar títulos guardados en este dispositivo",
+      "description": "Eliminar quita estos títulos de este navegador. Esta acción no se puede deshacer.",
+      "deleteWatchlist": "Eliminar lista para ver",
+      "deleteFavorites": "Eliminar favoritos",
+      "deleteAll": "Eliminar todos los títulos guardados",
+      "confirmDeleteWatchlist": "Confirmar eliminar lista para ver",
+      "confirmDeleteFavorites": "Confirmar eliminar favoritos",
+      "confirmDeleteAll": "Confirmar eliminar todos los títulos guardados",
+      "cancel": "Cancelar"
+    },
+    "recovery": {
+      "title": "No se pudieron leer los títulos guardados",
+      "description": "Los datos guardados en este dispositivo están dañados o provienen de una versión más reciente de Walplay. Recarga la página o restablece los datos guardados para empezar de nuevo.",
+      "reload": "Recargar página",
+      "reset": "Restablecer títulos guardados",
+      "confirmReset": "Confirmar restablecer títulos guardados"
+    }
+  },
+  "recommendations": {
+    "explanation": {
+      "summary": "Cómo funcionan las recomendaciones",
+      "basis": "Esta sección muestra los títulos populares del proveedor. No es personalizada.",
+      "savedTitles": "Walplay no usa los títulos que guardaste para elegir estas sugerencias.",
+      "noAi": "Walplay no aplica inteligencia artificial ni aprendizaje automático a tu actividad y no crea un perfil separado de visitante.",
+      "scope": "Estás en modo invitado. Las recomendaciones personalizadas no están disponibles en este modo.",
+      "retention": "Tus listas guardadas permanecen en este navegador y pueden perderse si borras los datos de navegación.",
+      "controls": "Puedes cambiar entre películas y series y volver a intentar si algo falla. El modo invitado no tiene controles de personalización.",
+      "triggerLabel": "Cómo funcionan las recomendaciones",
+      "dialogDescription": "Cómo se eligen estos títulos y qué datos usa Walplay.",
+      "close": "Cerrar la explicación"
+    },
+    "section": {
+      "popular": {
+        "heading": "Popular ahora",
+        "basis": "Según la popularidad del proveedor, no personalizado",
+        "seeAll": "Ver todos"
+      },
+      "mediaScope": {
+        "label": "Mostrar títulos populares de",
+        "movie": "Películas",
+        "tv": "Series"
+      },
+      "accessibleName": "Popular ahora, {{mediaType}}",
+      "listLabel": "Títulos populares"
+    },
+    "states": {
+      "loading": "Las recomendaciones se están cargando",
+      "empty": {
+        "noProvider": {
+          "title": "No hay sugerencias disponibles ahora",
+          "description": "El proveedor no devolvió títulos populares para mostrar. Vuelve a intentarlo o explora el catálogo."
+        },
+        "allExcluded": {
+          "title": "No quedan sugerencias para mostrar",
+          "description": "Los títulos populares disponibles ya están en tus listas guardadas. Explora el catálogo o busca otro título."
+        }
+      },
+      "error": {
+        "title": "No se pudo cargar esta sección",
+        "description": "Las sugerencias no están disponibles temporalmente. Vuelve a intentarlo o sigue explorando.",
+        "rateLimited": {
+          "title": "Las sugerencias están limitadas temporalmente",
+          "description": "Se alcanzó el límite de solicitudes al proveedor. Vuelve a intentarlo en un momento."
+        },
+        "timedOut": {
+          "title": "Las sugerencias tardaron demasiado",
+          "description": "El proveedor no respondió a tiempo. Vuelve a intentarlo."
+        }
+      },
+      "stale": {
+        "label": "Estas sugerencias se cargaron antes y pueden no estar actualizadas.",
+        "lastUpdated": "Datos cargados el {{date}}"
+      }
+    },
+    "actions": {
+      "retry": "Volver a intentar",
+      "retrying": "Intentando de nuevo…",
+      "browse": "Explorar el catálogo",
+      "search": "Buscar títulos"
+    },
+    "announcements": {
+      "ready": "Sugerencias populares actualizadas.",
+      "empty": "No hay sugerencias populares disponibles.",
+      "error": "No se pudieron cargar las sugerencias.",
+      "stale": "Mostrando sugerencias cargadas anteriormente."
     }
   }
 }
