@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/waldir04/walplay/compare/backend-v1.0.0...backend-v1.1.0) (2026-12-14)
+
+
+### Features
+
+* **frontend:** add cold-start readiness gate and recovery screens ([#37](https://github.com/waldir04/walplay/issues/37)) ([c191e36](https://github.com/waldir04/walplay/commit/c191e36981bfc5de2022511a46b77a9d09c28d44))
+
 ## 1.0.0 (2026-12-13)
 
 
