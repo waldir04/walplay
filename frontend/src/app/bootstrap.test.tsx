@@ -1,7 +1,15 @@
 import { act, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { bootstrap } from './main'
+
+vi.mock('@/entities/readiness/api/readinessClient', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/entities/readiness/api/readinessClient')>()
+  return {
+    ...actual,
+    readinessClient: { check: vi.fn(async () => ({ ready: true })) },
+  }
+})
 
 describe('bootstrap', () => {
   it('renders the resolved route heading with valid configuration', async () => {

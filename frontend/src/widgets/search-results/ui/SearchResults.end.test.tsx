@@ -1,5 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { buildSearchQuery } from '@/entities/catalog'
@@ -25,7 +24,8 @@ const { fetchSearchPage } = await import('@/entities/catalog/api/catalogClient')
 
 const renderResults = async () => {
   await renderWithProviders(<SearchResults query={buildSearchQuery('the matrix')} language="en" />)
-  await screen.findByRole('list', { name: 'Search results for the matrix' })
+  const list = await screen.findByRole('list', { name: 'Search results for the matrix' })
+  expect(list).toHaveAttribute('data-reveal')
 }
 
 beforeEach(() => {
@@ -37,11 +37,10 @@ describe('SearchResults end state', () => {
     vi.mocked(fetchSearchPage)
       .mockResolvedValueOnce(firstSearchPage())
       .mockResolvedValueOnce(finalSearchPage())
-    const user = userEvent.setup()
     await renderResults()
 
     const loadMore = screen.getByRole('button', { name: 'Load more' })
-    await user.click(loadMore)
+    fireEvent.click(loadMore)
 
     const end = await screen.findByText('End of results for the matrix')
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull())

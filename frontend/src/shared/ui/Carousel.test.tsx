@@ -45,6 +45,10 @@ describe('Carousel', () => {
     expect(scroll.className).toContain('overflow-x-auto')
     expect(scroll.className).toContain('overscroll-x-contain')
     expect(screen.getByRole('list').className).toContain('flex-nowrap')
+    const control = screen.getByRole('button', { name: 'Scroll Cast backward' })
+    expect(control.className).toContain('--motion-press-scale')
+    expect(control.className).toContain('motion-reduce:transform-none')
+    expect(control.className).toContain('motion-reduce:transition-none')
   })
 
   it('enables and disables arrows at the bounds', async () => {

@@ -38,7 +38,8 @@ describe('DetailHero image fallback', () => {
     )
 
     const poster = container.querySelector('.aspect-\\[2\\/3\\]') as HTMLImageElement
-    expect(poster).toHaveAttribute('loading', 'lazy')
+    expect(poster).toHaveAttribute('loading', 'eager')
+    expect(poster).toHaveAttribute('fetchpriority', 'high')
     fireEvent.error(poster)
 
     expect(container.querySelector('img.aspect-\\[2\\/3\\]')).toBeNull()

@@ -30,7 +30,7 @@ export const MediaTypeSwitch = ({ current, category }: MediaTypeSwitchProps) => 
             to={destinationFor(mediaType)}
             aria-current={isSelected ? 'page' : undefined}
             className={cn(
-              'min-h-11 min-w-11 justify-center rounded-control border px-4 py-2 text-caption font-semibold no-underline transition-colors duration-150 ease-out',
+              'min-h-11 min-w-11 justify-center rounded-control border px-4 py-2 text-caption font-semibold no-underline transition-colors duration-[var(--motion-fast)] ease-[var(--motion-ease-standard)]',
               isSelected
                 ? 'border-primary bg-surface-raised text-primary'
                 : 'border-border bg-surface text-text-muted hover:bg-surface-raised hover:text-text'

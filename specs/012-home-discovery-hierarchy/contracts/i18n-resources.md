@@ -19,17 +19,14 @@ authoritative and are extended, not weakened.
 
 ## Retained keys
 
-The complete explanation body is retained unchanged:
+The explanation body is retained and consolidated into three paragraphs:
 
 | Key | Usage |
 |---|---|
 | `recommendations.explanation.summary` | Dialog title and information-control tooltip ("How recommendations work") |
-| `recommendations.explanation.basis` | Provider-popularity basis |
-| `recommendations.explanation.savedTitles` | Saved titles are not used to choose suggestions |
+| `recommendations.explanation.basis` | Provider-popularity basis, saved-titles exclusion, and guest scope |
 | `recommendations.explanation.noAi` | No AI or machine learning; no separate visitor profile |
-| `recommendations.explanation.scope` | Guest scope; personalization unavailable |
 | `recommendations.explanation.retention` | Local-storage retention and loss |
-| `recommendations.explanation.controls` | Available controls |
 
 Also retained and reused:
 

@@ -132,7 +132,10 @@ export const CatalogCategoryList = ({ mediaType, section, language }: CatalogCat
               })}
             </p>
           ) : null}
-          <CatalogGrid label={t(SECTION_LABEL_KEYS[section])}>
+          <CatalogGrid
+            label={t(SECTION_LABEL_KEYS[section])}
+            revealKey={`catalog-category:${mediaType}:${section}`}
+          >
             {items.map((item) => (
               <li key={item.id}>
                 <CatalogCard item={item} from={location.pathname} />

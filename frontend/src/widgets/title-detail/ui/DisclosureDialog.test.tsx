@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -26,9 +26,7 @@ describe('YouTube disclosure dialog', () => {
 
     const dialog = screen.getByRole('dialog', { name: 'YouTube disclosure' })
     expect(dialog).toHaveAttribute('aria-modal', 'true')
-    expect(dialog).toHaveAccessibleDescription(
-      'What activation loads and how YouTube processes data.'
-    )
+    expect(dialog).toHaveAccessibleDescription('Privacy and terms when playing videos.')
     expect(screen.getByText('Activating a video loads content from YouTube.')).toBeVisible()
     expect(screen.getByText('Walplay does not host these videos.')).toBeVisible()
     expect(screen.getByText(/Privacy-enhanced playback limits personalization/)).toBeVisible()
@@ -83,7 +81,7 @@ describe('YouTube disclosure dialog', () => {
     expect(screen.getByRole('tooltip')).toBeInTheDocument()
 
     await user.click(trigger)
-    expect(screen.queryByRole('tooltip')).toBeNull()
+    await waitFor(() => expect(screen.queryByRole('tooltip')).toBeNull())
     expect(root).toHaveAttribute('inert')
     root.remove()
   })

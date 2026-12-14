@@ -1,7 +1,8 @@
-import { act, screen } from '@testing-library/react'
+import { act, screen, waitFor, waitForElementToBeRemoved } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
+import { runAxe } from '@/test/axe'
 import { renderWithProviders } from '@/test/renderWithProviders'
 
 import { Tooltip } from './Tooltip'
@@ -48,7 +49,7 @@ describe('Tooltip', () => {
     expect(tooltip.style.zIndex).toBe('60')
 
     await user.unhover(trigger)
-    expect(screen.queryByRole('tooltip')).toBeNull()
+    await waitForElementToBeRemoved(() => screen.queryByRole('tooltip'))
     expect(trigger).not.toHaveAttribute('aria-describedby')
   })
 
@@ -60,7 +61,7 @@ describe('Tooltip', () => {
     expect(screen.getByRole('tooltip')).toBeInTheDocument()
 
     await user.keyboard('{Escape}')
-    expect(screen.queryByRole('tooltip')).toBeNull()
+    await waitFor(() => expect(screen.queryByRole('tooltip')).toBeNull())
   })
 
   it('dismisses when a dialog opens', async () => {
@@ -72,7 +73,17 @@ describe('Tooltip', () => {
     act(() => {
       document.dispatchEvent(new Event(DETAIL_DIALOG_OPEN_EVENT))
     })
-    expect(screen.queryByRole('tooltip')).toBeNull()
+    await waitFor(() => expect(screen.queryByRole('tooltip')).toBeNull())
+  })
+
+  it('has no accessibility violations while open and stays above the modal layer', async () => {
+    const user = userEvent.setup()
+    await renderWithProviders(<Harness />)
+    await user.hover(screen.getByRole('button', { name: 'Trigger' }))
+
+    const tooltip = screen.getByRole('tooltip')
+    expect(Number(tooltip.style.zIndex)).toBeGreaterThan(50)
+    expect(await runAxe(tooltip)).toHaveNoViolations()
   })
 
   it('contains no interactive content and makes no supplemental request', async () => {

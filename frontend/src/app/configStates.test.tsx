@@ -7,6 +7,14 @@ import { installMatchMediaMock } from '@/test/matchMedia'
 
 import { bootstrap } from './main'
 
+vi.mock('@/entities/readiness/api/readinessClient', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/entities/readiness/api/readinessClient')>()
+  return {
+    ...actual,
+    readinessClient: { check: vi.fn(async () => ({ ready: true })) },
+  }
+})
+
 const renderAt = (
   source: Record<string, unknown>
 ): { container: HTMLDivElement; unmount: () => void } => {

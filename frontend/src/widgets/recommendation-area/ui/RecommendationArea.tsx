@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { categoryPath, resolveInterfaceLanguage, useSectionPreviewQuery } from '@/entities/catalog'
@@ -57,7 +58,11 @@ const announcementCopyKey = (section: RecommendationSectionState): string => {
   return 'recommendations.announcements.error'
 }
 
-export const RecommendationArea = () => {
+export interface RecommendationAreaProps {
+  readonly heroItem?: boolean
+}
+
+export const RecommendationArea = ({ heroItem = false }: RecommendationAreaProps = {}) => {
   const { t, i18n } = useTranslation()
   const [mediaScope, setMediaScope] = useState<RecommendationMediaScope>(
     RECOMMENDATION_DEFAULT_MEDIA_TYPE
@@ -115,7 +120,12 @@ export const RecommendationArea = () => {
   }
 
   return (
-    <section aria-labelledby={headingId} aria-busy={isBusy} className="flex min-w-0 flex-col gap-4">
+    <section
+      aria-labelledby={headingId}
+      aria-busy={isBusy}
+      {...(heroItem ? { 'data-hero-item': '', style: { '--hero-index': 2 } as CSSProperties } : {})}
+      className="flex min-w-0 flex-col gap-4"
+    >
       <header className="flex min-w-0 flex-col gap-2">
         <div className="flex min-w-0 flex-wrap items-center gap-3">
           <h2 id={headingId} className="min-w-0 text-title text-text">

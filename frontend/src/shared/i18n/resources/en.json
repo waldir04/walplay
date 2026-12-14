@@ -76,6 +76,15 @@
       "description": "There is no content to show right now."
     }
   },
+  "readiness": {
+    "waking": {
+      "title": "Starting Walplay",
+      "body": "The free server sleeps after a few minutes of inactivity. We're waking it up; the first load can take up to a minute."
+    },
+    "failure": {
+      "message": "We couldn't start the app. Try again."
+    }
+  },
   "languages": {
     "en": "English",
     "es": "Español"
@@ -320,13 +329,13 @@
       "close": "Close",
       "youtube": {
         "title": "YouTube disclosure",
-        "description": "What activation loads and how YouTube processes data.",
+        "description": "Privacy and terms when playing videos.",
         "trigger": "YouTube disclosure",
         "triggerTooltip": "How YouTube content loads"
       },
       "justWatch": {
         "title": "JustWatch disclaimer",
-        "description": "How availability information is provided.",
+        "description": "Scope and limits of availability information.",
         "trigger": "JustWatch disclaimer",
         "triggerTooltip": "About availability information"
       }
@@ -615,12 +624,9 @@
   "recommendations": {
     "explanation": {
       "summary": "How recommendations work",
-      "basis": "This section shows the provider's popular titles. It is not personalized.",
-      "savedTitles": "Walplay does not use the titles you saved to choose these suggestions.",
-      "noAi": "Walplay does not apply AI or machine learning to your activity and does not create a separate visitor profile.",
-      "scope": "You are browsing as a guest. Personalized recommendations are not available in guest mode.",
+      "basis": "These suggestions are the provider's popular titles and are not personalized. They do not use your saved lists or your activity. You are in guest mode, so there are no personalized recommendations or personalization controls.",
+      "noAi": "Walplay does not apply AI or machine learning, and does not create a visitor profile.",
       "retention": "Your saved lists stay in this browser and may be lost if you clear browsing data.",
-      "controls": "You can switch between movies and TV shows and try again if something fails. Guest mode has no personalization controls.",
       "triggerLabel": "How recommendations work",
       "dialogDescription": "How these titles are chosen and what data Walplay uses.",
       "close": "Close the explanation"

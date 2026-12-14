@@ -8,6 +8,7 @@ import type { CollectionId, SavedEntry, SavedLibraryStore } from '@/entities/sav
 import { createSavedLibraryStore } from '@/entities/saved-library'
 import type { SavedStorage } from '@/entities/saved-library'
 import { savedEnvelope, savedEntry, savedSnapshot, SAVED_AT } from '@/test/fixtures/saved'
+import { installMatchMediaMock } from '@/test/matchMedia'
 import { renderWithProviders } from '@/test/renderWithProviders'
 
 import { SaveToListIconControl } from './SaveToListIconControl'
@@ -170,5 +171,25 @@ describe('SaveToListIconControl', () => {
 
     expect(control).toHaveAttribute('aria-busy', 'true')
     await vi.waitFor(() => expect(control).not.toHaveAttribute('aria-busy'))
+  })
+
+  it('pops once on a saved-state change and never on mount', async () => {
+    await renderControl({ store: createSeededStore() })
+    const control = screen.getByRole('button', { name: 'Add Fight Club to watchlist' })
+
+    expect(control.querySelector('[data-pop="true"]')).toBeNull()
+    fireEvent.click(control)
+
+    await vi.waitFor(() => expect(control.querySelector('[data-pop="true"]')).not.toBeNull())
+  })
+
+  it('renders resting under reduced motion', async () => {
+    installMatchMediaMock(true)
+    await renderControl({ store: createSeededStore() })
+    const control = screen.getByRole('button', { name: 'Add Fight Club to watchlist' })
+
+    fireEvent.click(control)
+    await screen.findByRole('button', { name: 'Remove Fight Club from watchlist' })
+    expect(control.querySelector('[data-pop="true"]')).toBeNull()
   })
 })

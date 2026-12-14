@@ -76,6 +76,15 @@
       "description": "No hay contenido que mostrar en este momento."
     }
   },
+  "readiness": {
+    "waking": {
+      "title": "Iniciando Walplay",
+      "body": "El servidor gratuito se suspende tras unos minutos sin actividad. Estamos iniciándolo; la primera carga puede tardar hasta un minuto."
+    },
+    "failure": {
+      "message": "No pudimos iniciar la aplicación. Vuelve a intentarlo."
+    }
+  },
   "languages": {
     "en": "English",
     "es": "Español"
@@ -320,13 +329,13 @@
       "close": "Cerrar",
       "youtube": {
         "title": "Divulgación de YouTube",
-        "description": "Qué se carga al activar un video y cómo YouTube procesa los datos.",
+        "description": "Privacidad y condiciones al reproducir videos.",
         "trigger": "Divulgación de YouTube",
         "triggerTooltip": "Cómo se carga el contenido de YouTube"
       },
       "justWatch": {
         "title": "Aviso legal de JustWatch",
-        "description": "Cómo se proporciona la información de disponibilidad.",
+        "description": "Alcance y límites de la información de disponibilidad.",
         "trigger": "Aviso legal de JustWatch",
         "triggerTooltip": "Acerca de la información de disponibilidad"
       }
@@ -615,12 +624,9 @@
   "recommendations": {
     "explanation": {
       "summary": "Cómo funcionan las recomendaciones",
-      "basis": "Esta sección muestra los títulos populares del proveedor. No es personalizada.",
-      "savedTitles": "Walplay no usa los títulos que guardaste para elegir estas sugerencias.",
-      "noAi": "Walplay no aplica inteligencia artificial ni aprendizaje automático a tu actividad y no crea un perfil separado de visitante.",
-      "scope": "Estás en modo invitado. Las recomendaciones personalizadas no están disponibles en este modo.",
+      "basis": "Estas sugerencias no están personalizadas: son títulos populares del proveedor. No usan tus listas guardadas ni tu actividad. Estás en modo invitado, así que no hay recomendaciones personalizadas ni controles de personalización.",
+      "noAi": "Walplay no aplica inteligencia artificial ni aprendizaje automático, ni crea un perfil de visitante.",
       "retention": "Tus listas guardadas permanecen en este navegador y pueden perderse si borras los datos de navegación.",
-      "controls": "Puedes cambiar entre películas y series y volver a intentar si algo falla. El modo invitado no tiene controles de personalización.",
       "triggerLabel": "Cómo funcionan las recomendaciones",
       "dialogDescription": "Cómo se eligen estos títulos y qué datos usa Walplay.",
       "close": "Cerrar la explicación"

@@ -90,6 +90,32 @@ describe('translation resources', () => {
   })
 })
 
+describe('readiness resources', () => {
+  it('keeps the exact English and Spanish readiness copy', () => {
+    expect(en.readiness.waking.title).toBe('Starting Walplay')
+    expect(en.readiness.waking.body).toBe(
+      "The free server sleeps after a few minutes of inactivity. We're waking it up; the first load can take up to a minute."
+    )
+    expect(en.readiness.failure.message).toBe("We couldn't start the app. Try again.")
+
+    expect(es.readiness.waking.title).toBe('Iniciando Walplay')
+    expect(es.readiness.waking.body).toBe(
+      'El servidor gratuito se suspende tras unos minutos sin actividad. Estamos iniciándolo; la primera carga puede tardar hasta un minuto.'
+    )
+    expect(es.readiness.failure.message).toBe(
+      'No pudimos iniciar la aplicación. Vuelve a intentarlo.'
+    )
+  })
+
+  it('reuses the existing retry and offline copy for readiness recovery', () => {
+    for (const resources of [en, es]) {
+      expect(resources.states.error.retry.trim().length).toBeGreaterThan(0)
+      expect(resources.states.error.title.trim().length).toBeGreaterThan(0)
+      expect(resources.states.error.description.trim().length).toBeGreaterThan(0)
+    }
+  })
+})
+
 describe('availability resources', () => {
   it('includes the availability section label in both locales', () => {
     expect(en.detail.sections.availability).toBe('Where to watch')

@@ -50,7 +50,7 @@ describe('RecommendationArea reduced motion', () => {
       expect(button.className).toContain('motion-reduce:transition-none')
     }
     const trigger = screen.getByRole('button', { name: 'How recommendations work' })
-    expect(trigger.className).toContain('duration-150')
+    expect(trigger.className).toContain('duration-[var(--motion-fast)]')
     expect(trigger.className).toContain('motion-reduce:transition-none')
     expect(container.querySelector('video, audio, [autoplay]')).toBeNull()
     expect(

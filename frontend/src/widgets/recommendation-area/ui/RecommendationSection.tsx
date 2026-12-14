@@ -35,7 +35,10 @@ export const RecommendationSection = ({ state, language }: RecommendationSection
             </span>
           </div>
         ) : null}
-        <CatalogGrid label={t('recommendations.section.listLabel')}>
+        <CatalogGrid
+          label={t('recommendations.section.listLabel')}
+          revealKey="home:recommendations"
+        >
           {state.items.map((view) => (
             <li key={`${view.item.mediaType}:${view.item.id}`} className="min-w-0">
               <CatalogCard item={view.item} />

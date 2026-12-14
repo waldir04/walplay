@@ -31,6 +31,9 @@ describe('CircleIconControl', () => {
     expect(button.className).toContain('focus-visible:outline-focus')
     expect(button.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
     expect(button.querySelector('svg')).toHaveAttribute('focusable', 'false')
+    expect(button.className).toContain('--motion-press-scale')
+    expect(button.className).toContain('motion-reduce:transform-none')
+    expect(button.className).toContain('motion-reduce:transition-none')
   })
 
   it('does not activate a disabled control', async () => {
