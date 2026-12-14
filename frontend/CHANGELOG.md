@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.1.0](https://github.com/waldir04/walplay/compare/frontend-v1.0.1...frontend-v1.1.0) (2026-12-14)
+
+
+### Features
+
+* **frontend:** add cold-start readiness gate and recovery screens ([#37](https://github.com/waldir04/walplay/issues/37)) ([c191e36](https://github.com/waldir04/walplay/commit/c191e36981bfc5de2022511a46b77a9d09c28d44))
+* **frontend:** implement motion experience levels 1 and 2 ([#39](https://github.com/waldir04/walplay/issues/39)) ([4b64d3c](https://github.com/waldir04/walplay/commit/4b64d3ca85f19490130ab2c6f809ac7b2cd30a06))
+
+
+### Bug Fixes
+
+* **frontend:** stabilize search results end-state test ([#41](https://github.com/waldir04/walplay/issues/41)) ([59507ed](https://github.com/waldir04/walplay/commit/59507ed20f1ba63d6411f1b22d6b476f18175aa5))
+
 ## [1.0.1](https://github.com/waldir04/walplay/compare/frontend-v1.0.0...frontend-v1.0.1) (2026-12-13)
 
 
